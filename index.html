@@ -1,0 +1,2284 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="BiDealer">
+    <meta name="theme-color" content="#090B10">
+    <title>BiDealer | בידילר — זירת המכרזים הסגורה לסוחרים</title>
+
+    <!-- Dynamic Home Screen Icons & Manifest (Populated on load with crisp BiD square icon) -->
+    <link id="dynamic-apple-icon" rel="apple-touch-icon" href="">
+    <link id="dynamic-favicon" rel="icon" type="image/png" href="">
+    <link id="dynamic-manifest" rel="manifest" href="">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Heebo & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet">
+    <!-- Tone.js for Synthesized Auction Audio Cues -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Heebo', 'sans-serif'],
+                        display: ['Outfit', 'Heebo', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#06080C',
+                            900: '#090B10',
+                            850: '#0F131C',
+                            800: '#151B28',
+                        },
+                        gold: {
+                            300: '#F3E5AB',
+                            400: '#FBBF24',
+                            500: '#EAB308',
+                            600: '#CA8A04',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html, body {
+            background-color: #090B10;
+            color: #F8FAFC;
+            font-family: 'Heebo', sans-serif;
+            overflow-x: hidden;
+            max-width: 100vw;
+        }
+        .gold-gradient {
+            background: linear-gradient(135deg, #FDE68A 0%, #FBBF24 50%, #CA8A04 100%);
+        }
+        .obsidian-card {
+            background: linear-gradient(180deg, rgba(21, 27, 40, 0.95) 0%, rgba(9, 11, 16, 0.98) 100%);
+            border: 1px solid rgba(251, 191, 36, 0.25);
+            box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.85);
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        @keyframes pulseUrgent {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+            50% { transform: scale(1.015); box-shadow: 0 0 32px 6px rgba(239, 68, 68, 0.4); }
+        }
+        .urgent-pulse {
+            animation: pulseUrgent 0.85s infinite;
+        }
+        @keyframes popOverlay {
+            0% { opacity: 0; transform: scale(0.85); }
+            15% { opacity: 1; transform: scale(1.03); }
+            85% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(0.95); }
+        }
+        .increment-pop-anim {
+            animation: popOverlay 2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: #06080C; }
+        ::-webkit-scrollbar-thumb { background: #263147; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #FBBF24; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-gold-400 selection:text-obsidian-950">
+
+    <!-- ==================== BIG 2-SECOND INCREMENT DROP OVERLAY ==================== -->
+    <div id="increment-drop-overlay" class="hidden fixed inset-0 z-50 pointer-events-none flex items-center justify-center px-4">
+        <div id="increment-drop-card" class="increment-pop-anim bg-obsidian-950/95 border-2 border-gold-400 rounded-3xl px-7 py-6 sm:px-10 sm:py-8 text-center shadow-[0_0_65px_rgba(251,191,36,0.55)] max-w-md w-full backdrop-blur-md">
+            <div id="increment-drop-icon" class="text-4xl sm:text-5xl mb-2">⚡</div>
+            <div id="increment-drop-title" class="text-2xl sm:text-3xl font-black text-gold-400 leading-tight">
+                מדרגת הקפיצה ירדה ל-1,000 ₪!
+            </div>
+            <div id="increment-drop-sub" class="text-xs sm:text-sm text-slate-200 mt-1.5 font-semibold">
+                כל לחיצה מקפיצה כעת ב-1,000 ₪ בלבד
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== HEADER: PURE TYPOGRAPHIC LOGO + ADD TO HOME SCREEN ==================== -->
+    <header class="sticky top-0 z-40 bg-obsidian-900/95 backdrop-blur-md border-b border-gold-400/20 w-full">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-col gap-3">
+            
+            <!-- Top Row: Pure Typographic Bilingual Logo + Add to Home Screen & Dealer Status -->
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+                
+                <!-- Pure Typographic Bilingual Logo (NO Shield / NO Icon) -->
+                <div class="cursor-pointer select-none" onclick="switchView('arena')">
+                    <div class="flex items-baseline gap-2.5 leading-none">
+                        <span class="font-display font-black text-2xl sm:text-3xl tracking-tight" dir="ltr">
+                            <span style="color:#FFFFFF;">Bi</span><span style="color:#F59E0B; text-shadow: 0 0 18px rgba(245,158,11,0.65);">D</span><span style="color:#FDE68A;">ealer</span>
+                        </span>
+                        <span class="text-gold-400/40 font-light text-xl">|</span>
+                        <span class="font-black text-2xl sm:text-3xl tracking-tight">
+                            <span style="color:#FFFFFF;">בי</span><span style="color:#F59E0B; text-shadow: 0 0 18px rgba(245,158,11,0.65);">ד</span><span style="color:#FDE68A;">ילר</span>
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-2 mt-1">
+                        <p class="text-[11px] sm:text-xs text-slate-400 font-medium">זירת המכרזים הסגורה לסוחרים</p>
+                        <span id="firebase-sync-badge" class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold">
+                            ● ענן חי מחובר
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Right Controls: Add to Home Screen Button + Sound + Dealer ID Pill -->
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button onclick="openPwaModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gold-400/15 hover:bg-gold-400/25 border border-gold-400/50 text-gold-400 text-xs font-extrabold transition shadow-sm">
+                        <span>📲</span>
+                        <span>הוסף למסך הבית</span>
+                    </button>
+                    <button onclick="toggleSound()" id="sound-btn" title="הפעל/השתק צלילים" class="p-1.5 px-2.5 rounded-xl bg-obsidian-850 border border-slate-700/80 text-gold-400 hover:border-gold-400/50 transition text-xs sm:text-sm">
+                        🔊
+                    </button>
+                    <div id="active-user-pill" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-obsidian-850 border border-emerald-500/35 text-xs">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span class="text-slate-300 hidden sm:inline">מזוהה:</span>
+                        <strong id="header-dealer-id" class="text-gold-400 font-black tracking-wide">#4829</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Second Row: Responsive View Switcher Tabs -->
+            <nav class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 bg-obsidian-950/90 p-1.5 rounded-2xl border border-slate-800/90 w-full">
+                <button onclick="switchView('arena')" id="tab-arena" class="nav-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-center bg-gold-400 text-obsidian-950 shadow">
+                    🔥 זירה
+                </button>
+                <button onclick="switchView('guest')" id="tab-guest" class="nav-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition text-center">
+                    🔒 תצוגת אורח לא רשום
+                </button>
+                <button onclick="switchView('register')" id="tab-register" class="nav-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition text-center">
+                    📝 הרשמת סוחר
+                </button>
+                <button onclick="switchView('pending')" id="tab-pending" class="nav-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition text-center">
+                    ⏳ ממתין לאישור
+                </button>
+                <button onclick="switchView('admin')" id="tab-admin" class="nav-tab col-span-2 sm:col-span-1 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition flex items-center justify-center gap-1.5">
+                    <span>⚙️ ניהול (Admin)</span>
+                    <span id="admin-lock-badge" class="w-2 h-2 rounded-full bg-gold-400"></span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Simulation & Testing Bar -->
+        <div class="bg-obsidian-950/95 border-t border-slate-800/80 px-3 sm:px-6 py-2">
+            <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs">
+                <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                    <span class="text-gold-400 font-bold">⚡ כלי בדיקה:</span>
+                    <div class="inline-flex rounded-lg bg-obsidian-900 p-0.5 border border-slate-800">
+                        <button onclick="setSpeed(1)" id="spd-1" class="spd-btn px-2 py-0.5 rounded bg-gold-400 text-obsidian-950 font-bold">1x</button>
+                        <button onclick="setSpeed(5)" id="spd-5" class="spd-btn px-2 py-0.5 rounded text-slate-300 hover:text-white">5x</button>
+                        <button onclick="setSpeed(15)" id="spd-15" class="spd-btn px-2 py-0.5 rounded text-slate-300 hover:text-white">15x</button>
+                    </div>
+                    <button onclick="jumpToEndOfPreBid()" class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30 hover:bg-sky-500/25 font-semibold transition">
+                        ⏩ קפוץ ל-5 שנ׳ לפני פתיחה
+                    </button>
+                    <button onclick="toggleViewerCountDemo()" id="viewer-toggle-btn" class="px-2.5 py-1 rounded-lg bg-purple-500/15 text-purple-300 border border-purple-500/30 hover:bg-purple-500/25 font-semibold transition">
+                        👁️ צופים: 14
+                    </button>
+                </div>
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <button onclick="openWhatsAppModal()" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 font-semibold transition">
+                        📲 הזנק סוחרים
+                    </button>
+                    <button onclick="resetAuctionDemo()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white border border-slate-700 font-semibold transition">
+                        🔄 אפס מכרז
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Notification Toast Banner -->
+    <div id="toast-container" class="fixed bottom-4 left-4 right-4 sm:right-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
+
+        <!-- ================================================================ -->
+        <!-- VIEW 1: LIVE AUCTION ARENA                                       -->
+        <!-- ================================================================ -->
+        <section id="view-arena" class="space-y-6">
+
+            <!-- Vehicle Top Strip + Legal Live Viewer Counter (>=10 only) -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-obsidian-850/90 border border-slate-800 rounded-2xl p-3.5 sm:px-5">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="auction-status-pill" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-sky-500/20 text-sky-300 border border-sky-500/40">
+                            ⏳ שלב הצעות פתיחה עיוורות (10 דק׳)
+                        </span>
+                        <span class="text-xs text-slate-400">מכרז <strong id="display-lot-id" class="text-white">#BD-2026-109</strong></span>
+                        <span class="text-slate-700">•</span>
+                        <span class="text-xs text-gold-400 font-semibold">📍 אזור איסוף: <span id="display-general-location">ראשון לציון והסביבה</span></span>
+                    </div>
+                    <h1 id="display-car-title" class="text-xl sm:text-2xl lg:text-3xl font-black text-white mt-1">
+                        מרצדס C200 AMG Line • שנת 2024
+                    </h1>
+                </div>
+
+                <!-- Legal Live Viewer Counter (Only shows numeric count if >= 10 real viewers) -->
+                <div id="legal-viewer-badge" class="self-start md:self-center flex items-center gap-2 px-3.5 py-2 rounded-xl bg-obsidian-950 border border-gold-400/30 text-xs sm:text-sm">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                    <span id="legal-viewer-text" class="font-bold text-emerald-300">14 סוחרים צופים בזירה כעת</span>
+                </div>
+            </div>
+
+            <!-- ABOVE THE FOLD: PRIMARY AUCTION COMMAND BOX -->
+            <div id="auction-command-box" class="obsidian-card rounded-3xl p-4 sm:p-6 lg:p-7 border-2 border-gold-400/40 relative overflow-hidden w-full">
+                <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(251,191,36,0.09),transparent_55%)] pointer-events-none"></div>
+
+                <!-- STAGE A: 10-MINUTE BLIND PRE-BID PHASE -->
+                <div id="phase-prebid-ui" class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-center w-full">
+                    <div class="lg:col-span-4 bg-obsidian-950/90 border border-sky-500/35 rounded-2xl p-5 text-center w-full flex flex-col items-center justify-center">
+                        <div class="text-xs font-bold text-sky-400 uppercase tracking-wider mb-1">פתיחת הזירה החיה בעוד</div>
+                        <div id="prebid-timer" class="font-display font-black text-5xl sm:text-6xl text-white tabular-nums tracking-tight" dir="ltr">
+                            10:00
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5 space-y-3 w-full">
+                        <div class="flex flex-wrap items-center justify-between gap-1">
+                            <label class="text-sm font-extrabold text-gold-400">הצעת הפתיחה החסויה שלך (₪):</label>
+                            <span id="my-blind-bid-status" class="text-xs text-slate-400">טרם הוגשה הצעה</span>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-2.5 w-full">
+                            <input type="number" id="blind-bid-input" step="500" placeholder="לדוגמה: 288000"
+                                class="w-full sm:flex-1 min-w-0 bg-obsidian-950 border border-slate-700 focus:border-gold-400 rounded-2xl px-4 py-3.5 text-lg font-black text-white tabular-nums outline-none">
+                            <button onclick="submitBlindBid()" class="w-full sm:w-auto gold-gradient text-obsidian-950 font-black px-6 py-3.5 rounded-2xl text-sm sm:text-base shadow-lg shadow-gold-400/20 hover:brightness-110 active:scale-[0.99] transition shrink-0">
+                                שלח הצעה חסויה
+                            </button>
+                        </div>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs text-slate-400">
+                            <span>🔒 מחיר הפתיחה אינו מפורסם מראש. ההצעה גלויה לך בלבד.</span>
+                            <button onclick="simulateRivalBlindBid()" class="text-gold-400 hover:text-gold-300 underline font-semibold text-right sm:text-left shrink-0">
+                                + הדמה הצעה עיוורת של מתחרה
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-3 bg-obsidian-950/70 border border-slate-800 rounded-2xl p-4 space-y-2.5 w-full">
+                        <div class="text-xs font-bold text-slate-400">סטטוס הצעות מוקדמות</div>
+                        <div class="flex items-baseline justify-between">
+                            <span class="text-xs text-slate-300">הצעות חסויות שהוגשו:</span>
+                            <span id="blind-bids-count" class="text-xl font-black text-gold-400 tabular-nums">1</span>
+                        </div>
+                        <div class="text-[11px] text-slate-400 leading-relaxed border-t border-slate-800 pt-2">
+                            בתום 10 הדקות הזירה תיפתח בהצעה הגבוהה שעברה את הרף התחתון.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STAGE B: LIVE ASCENDING BIDDING (CLEAN BID BUTTON WITHOUT SUB-TEXT) -->
+                <div id="phase-live-ui" class="hidden relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center w-full">
+                    <div id="live-timer-card" class="lg:col-span-4 bg-obsidian-950/95 border border-gold-400/40 rounded-2xl p-5 text-center transition-all w-full flex flex-col items-center justify-center">
+                        <div id="live-timer-label" class="text-xs font-extrabold text-gold-400 uppercase tracking-wider mb-1">
+                            שעון זירה חי
+                        </div>
+                        <div id="live-timer" dir="ltr" class="font-display font-black text-5xl sm:text-6xl text-white tabular-nums leading-none tracking-tight">
+                            50
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-4 text-center lg:text-right space-y-2 w-full">
+                        <div id="final-10s-alert" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-600 text-white text-xs font-black tracking-wide animate-bounce">
+                            🚨 10 שניות אחרונות! הצעה אחרונה לפני סגירה
+                        </div>
+                        <div class="text-xs sm:text-sm text-slate-400 font-semibold">ההצעה המובילה כרגע:</div>
+                        <div id="live-current-price" class="font-display font-black text-4xl sm:text-5xl text-gold-400 tabular-nums tracking-tight">
+                            ₪285,000
+                        </div>
+                        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2 pt-1">
+                            <span class="text-xs text-slate-400">מוביל נוכחי:</span>
+                            <span id="live-leader-badge" class="px-3 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-black text-xs sm:text-sm">
+                                הצעת פתיחה ראשונית
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-4 flex flex-col gap-2.5 w-full">
+                        <button id="place-live-bid-btn" onclick="placeLiveBid()" class="w-full gold-gradient text-obsidian-950 rounded-2xl p-4 sm:p-5 shadow-xl shadow-gold-400/25 hover:brightness-110 active:scale-[0.98] transition flex items-center justify-center cursor-pointer">
+                            <span id="next-bid-btn-amount" class="font-display font-black text-xl sm:text-2xl tabular-nums">
+                                הצע ₪287,000 (+2,000)
+                            </span>
+                        </button>
+                        <div class="flex items-center justify-between gap-2">
+                            <button onclick="simulateRivalLiveBid()" class="flex-1 py-2.5 px-3 rounded-xl bg-obsidian-850 hover:bg-obsidian-800 border border-slate-700 text-xs font-bold text-gold-400 transition">
+                                🤖 הדמה מתחרה מקפיץ
+                            </button>
+                            <span class="text-[11px] text-slate-400">10% מקדמה היום לזוכה</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STAGE C: AUCTION ENDED (WON OR AUTO-CANCELLED) -->
+                <div id="phase-ended-ui" class="hidden relative z-10 py-3 w-full"></div>
+            </div>
+
+            <!-- BELOW THE FOLD: GALLERY, SPECS, ATTACHED DOCS & LIVE BID LOG -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Right Column (7 cols): Photo Gallery + Technical Specs -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="obsidian-card rounded-3xl p-4 sm:p-5 space-y-3">
+                        <div class="relative rounded-2xl overflow-hidden bg-obsidian-950 aspect-[16/10] border border-slate-800">
+                            <img id="main-car-photo" src="https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=1200&q=80"
+                                 onerror="this.src='https://placehold.co/900x560/0F131C/FBBF24?text=BiDealer+Vehicle'"
+                                 alt="תמונת הרכב" class="w-full h-full object-cover">
+                            <div class="absolute bottom-3 right-3 bg-obsidian-950/85 backdrop-blur-md px-3 py-1.5 rounded-xl border border-gold-400/30 text-xs font-bold text-gold-400">
+                                מכרז דיגיטלי מרחוק • AS IS
+                            </div>
+                        </div>
+                        <div id="car-thumbnails" class="grid grid-cols-4 gap-2.5"></div>
+                    </div>
+
+                    <div class="obsidian-card rounded-3xl p-5 sm:p-6 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                            <h2 class="text-lg font-black text-white">📋 מפרט טכני ונתוני רישוי</h2>
+                            <span class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-mono" id="display-plate">מס׳ רישוי: 412-89-302</span>
+                        </div>
+                        <div id="car-specs-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm"></div>
+                        <div class="bg-obsidian-950/80 border border-slate-800 rounded-2xl p-4">
+                            <div class="text-xs font-bold text-gold-400 mb-1">הערות ותוספות (נמסר בשקיפות מלאה):</div>
+                            <p id="display-car-notes" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Left Column (5 cols): Attached Documents & Live Bid Log -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="obsidian-card rounded-3xl p-5 sm:p-6 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-lg font-black text-white">📁 מסמכים ותיעוד הרכב</h2>
+                            <span class="text-[11px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold">מאומת</span>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            ההצעות מוגשות על סמך המסמכים המצורפים מטה. פרטי מקור הרכב הושחרו לשמירה על סודיות מסחרית.
+                        </p>
+                        <div id="car-documents-list" class="space-y-2.5"></div>
+                    </div>
+
+                    <div class="obsidian-card rounded-3xl p-5 sm:p-6 space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                            <h2 class="text-lg font-black text-white">📊 יומן הצעות חי (אנונימי)</h2>
+                            <span class="text-xs text-slate-400">זיהוי לפי מספר סוחר בלבד</span>
+                        </div>
+                        <div id="live-bids-feed" class="space-y-2 max-h-64 overflow-y-auto pl-1">
+                            <div class="text-xs text-slate-500 text-center py-6">הזירה ממתינה לסיום שלב ההצעות העיוורות...</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-obsidian-850/90 border border-gold-400/25 rounded-3xl p-5 space-y-2.5 text-xs text-slate-300">
+                        <div class="font-extrabold text-gold-400 text-sm">⚖️ תמצית תנאי הזכייה המחייבים:</div>
+                        <ul class="space-y-1.5 list-disc list-inside text-slate-300">
+                            <li><strong>10% מקדמה חלוטה היום</strong> (ביום הזכייה) בהעברה בנקאית / זה"ב.</li>
+                            <li>השלמת <strong>90% היתרה תוך 2 ימי עסקים</strong>.</li>
+                            <li>העברת בעלות אך ורק על שם <strong>תו הסחר הרשום</strong> של הזוכה.</li>
+                            <li>איסוף הרכב באחריות הזוכה תוך 2 ימי עסקים מהשלמת התשלום.</li>
+                        </ul>
+                        <button onclick="openTermsModal()" class="mt-2 text-gold-400 hover:text-gold-300 underline font-bold">
+                            קרא את התקנון המשפטי המלא של BiDealer | בידילר ←
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- VIEW 2: DEALER REGISTRATION (NO CREDIT CARD, KYC + PILOT MODE)   -->
+        <!-- ================================================================ -->
+        <section id="view-register" class="hidden max-w-3xl mx-auto">
+            <div class="obsidian-card rounded-3xl p-5 sm:p-8 space-y-6">
+                <div class="border-b border-slate-800 pb-4">
+                    <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-gold-400/15 text-gold-400 border border-gold-400/30">
+                        הצטרפות לזירה הסגורה • ללא פרטי אשראי
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-white mt-2">הרשמת סוחר / חשבון פיילוט</h2>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                        הגישה למערכת מותנית באישור פרטני של המפעיל (איתי פוזיצקי) והנפקת מספר זיהוי קבוע.
+                    </p>
+                </div>
+
+                <form id="registration-form" onsubmit="handleRegistrationSubmit(event)" class="space-y-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="regTrack" value="DEALER" checked onchange="toggleRegTrack()" class="peer sr-only">
+                            <div class="p-4 rounded-2xl bg-obsidian-950 border-2 border-slate-800 peer-checked:border-gold-400 peer-checked:bg-gold-400/10 transition">
+                                <div class="font-black text-white text-sm">🏢 סוחר רכב מורשה (תו סחר)</div>
+                                <div class="text-xs text-slate-400 mt-1">עוסק מורשה או חברה בע"מ בעלי תו סחר בתוקף</div>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="regTrack" value="PILOT" onchange="toggleRegTrack()" class="peer sr-only">
+                            <div class="p-4 rounded-2xl bg-obsidian-950 border-2 border-slate-800 peer-checked:border-sky-400 peer-checked:bg-sky-500/10 transition">
+                                <div class="font-black text-sky-300 text-sm">🧪 חשבון פיילוט / בדיקת חברים</div>
+                                <div class="text-xs text-slate-400 mt-1">הרשמה לבדיקות מערכת ללא תו סחר (יימחק לפני השקה)</div>
+                            </div>
+                        </label>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-1.5">שם מלא *</label>
+                            <input type="text" id="reg-fullname" required placeholder="ישראל ישראלי"
+                                class="w-full bg-obsidian-950 border border-slate-700 focus:border-gold-400 rounded-xl px-4 py-3 text-sm text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-1.5">טלפון נייד (לאימות SMS OTP) *</label>
+                            <input type="tel" id="reg-phone" required placeholder="050-0000000"
+                                class="w-full bg-obsidian-950 border border-slate-700 focus:border-gold-400 rounded-xl px-4 py-3 text-sm text-white outline-none" dir="ltr">
+                        </div>
+                    </div>
+
+                    <div id="dealer-kyc-fields" class="space-y-4 bg-obsidian-950/70 p-4 sm:p-5 rounded-2xl border border-slate-800">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1.5">סוג ישות משפטית *</label>
+                                <select id="reg-entity-type" onchange="updateEntityRequirements()"
+                                    class="w-full bg-obsidian-900 border border-slate-700 focus:border-gold-400 rounded-xl px-4 py-3 text-sm text-white outline-none">
+                                    <option value="AUTHORIZED">עוסק מורשה (תו סחר + צילום ת.ז כולל ספח)</option>
+                                    <option value="LTD">חברה בע"מ (תו סחר + תעודת התאגדות + ח.פ)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1.5">שם העסק / החברה *</label>
+                                <input type="text" id="reg-business-name" placeholder="א.ב מוטורס בע״מ"
+                                    class="w-full bg-obsidian-900 border border-slate-700 focus:border-gold-400 rounded-xl px-4 py-3 text-sm text-white outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label id="reg-id-label" class="block text-xs font-bold text-slate-300 mb-1.5">מספר ת.ז / עוסק מורשה *</label>
+                                <input type="text" id="reg-tax-id" placeholder="9 ספרות"
+                                    class="w-full bg-obsidian-900 border border-slate-700 focus:border-gold-400 rounded-xl px-4 py-3 text-sm text-white outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gold-400 mb-1.5">מספר תו סחר (רשום במשרד התחבורה) *</label>
+                                <input type="text" id="reg-trade-license" placeholder="לדוגמה: 88412"
+                                    class="w-full bg-obsidian-900 border border-gold-400/40 focus:border-gold-400 rounded-xl px-4 py-3 text-sm text-white font-bold outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                            <div class="bg-obsidian-900 border border-dashed border-gold-400/40 rounded-xl p-3.5">
+                                <label class="block text-xs font-bold text-gold-400 mb-1">1. צילום תעודת תו סחר בתוקף *</label>
+                                <input type="file" id="reg-file-trade" accept="image/*,.pdf" class="w-full text-xs text-slate-300 file:ml-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-gold-400 file:text-obsidian-950 cursor-pointer">
+                            </div>
+                            <div class="bg-obsidian-900 border border-dashed border-slate-600 rounded-xl p-3.5">
+                                <label id="reg-secondary-doc-label" class="block text-xs font-bold text-slate-200 mb-1">2. צילום תעודת זהות (כולל ספח) *</label>
+                                <input type="file" id="reg-file-secondary" accept="image/*,.pdf" class="w-full text-xs text-slate-300 file:ml-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slate-700 file:text-white cursor-pointer">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="pilot-track-note" class="hidden bg-sky-500/10 border border-sky-500/30 rounded-2xl p-4 text-xs text-sky-200">
+                        🧪 <strong>מצב פיילוט / בדיקת חברים:</strong> חשבון זה יסומן כחשבון בדיקה בלבד ויאפשר השתתפות בסימולציות המכרז ללא תו סחר. המפעיל ימחק את כל חשבונות הפיילוט לפני פתיחת הזירה למסחר אמיתי.
+                    </div>
+
+                    <div class="bg-obsidian-950 border border-gold-400/30 rounded-2xl p-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-gold-400">הסכם מסגרת ותקנון מחייב</span>
+                            <button type="button" onclick="openTermsModal()" class="text-xs text-gold-400 underline font-bold">
+                                פתח לקריאת התקנון המלא
+                            </button>
+                        </div>
+                        <label class="flex items-start gap-2.5 cursor-pointer text-xs text-slate-300 leading-relaxed">
+                            <input type="checkbox" id="reg-agree-terms" required class="mt-1 w-4 h-4 accent-gold-400 rounded shrink-0">
+                            <span>
+                                קראתי ואני מאשר את <strong>תקנון BiDealer | בידילר</strong> במלואו, לרבות רכישה מרחוק במצב <strong>AS IS</strong>, התחייבות לתשלום <strong>10% מקדמה חלוטה ביום הזכייה</strong> והיתרה תוך 2 ימי עסקים, העברת בעלות אך ורק על שם <strong>תו הסחר הרשום שלי</strong>, והדחה לצמיתות במקרה של הפרה.
+                            </span>
+                        </label>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 mb-1">חתימה דיגיטלית (הקלד את שמך המלא לאישור) *</label>
+                            <input type="text" id="reg-signature" required placeholder="הקלד שם מלא כחתימה מחייבת"
+                                class="w-full bg-obsidian-900 border border-slate-700 focus:border-gold-400 rounded-xl px-4 py-2.5 text-sm text-gold-400 font-bold outline-none">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full gold-gradient text-obsidian-950 font-black py-4 rounded-2xl text-base shadow-lg shadow-gold-400/20 hover:brightness-110 transition">
+                        שלח בקשת הצטרפות לאישור המנהל
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- VIEW 3: UNREGISTERED GUEST GATEKEEPER (SMS OTP LOGIN)            -->
+        <!-- ================================================================ -->
+        <section id="view-guest" class="hidden max-w-4xl mx-auto">
+            <div class="obsidian-card rounded-3xl overflow-hidden border border-gold-400/35 relative">
+                <div class="p-6 sm:p-10 text-center space-y-6 relative z-10">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-500/15 border border-red-500/40 text-red-300 text-xs font-extrabold">
+                        🔒 זירה סגורה לסוחרי רכב מאושרים בלבד
+                    </div>
+                    <h2 class="text-2xl sm:text-4xl font-black text-white">
+                        מכרז חי מתנהל כעת ב-<span class="text-gold-400">BiDealer | בידילר</span>
+                    </h2>
+                    <p class="text-sm text-slate-300 max-w-xl mx-auto leading-relaxed">
+                        צפייה במחירים, במסמכי הרכב והגשת הצעות פתוחות אך ורק לסוחרים מאושרים בעלי תו סחר בתוקף.
+                    </p>
+
+                    <div class="max-w-lg mx-auto bg-obsidian-950/90 border border-slate-800 rounded-2xl p-4 relative overflow-hidden">
+                        <div class="filter blur-sm select-none pointer-events-none flex items-center justify-between">
+                            <div class="text-right">
+                                <div class="text-xs text-gold-400">מכרז פעיל כעת</div>
+                                <div class="font-black text-lg text-white">מרצדס C200 AMG Line • 2024</div>
+                            </div>
+                            <div class="font-display font-black text-2xl text-emerald-400">₪289,000</div>
+                        </div>
+                        <div class="absolute inset-0 bg-obsidian-950/55 flex items-center justify-center">
+                            <span class="px-3 py-1 rounded-lg bg-obsidian-900 border border-gold-400/40 text-xs font-bold text-gold-400">
+                                אמת מספר נייד כדי להיכנס לזירה
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="max-w-md mx-auto bg-obsidian-950 border border-slate-800 rounded-2xl p-5 sm:p-6 text-right space-y-4">
+                        <div id="otp-step-1" class="space-y-3">
+                            <label class="block text-xs font-bold text-slate-300">מספר טלפון נייד רשום במערכת:</label>
+                            <input type="tel" id="login-phone-input" value="050-1234567" dir="ltr"
+                                class="w-full bg-obsidian-900 border border-slate-700 focus:border-gold-400 rounded-xl px-4 py-3 text-base font-bold text-white text-center outline-none">
+                            <button onclick="sendLoginOtp()" class="w-full gold-gradient text-obsidian-950 font-black py-3.5 rounded-xl text-sm shadow-lg hover:brightness-110 transition">
+                                שלח קוד אימות חד-פעמי (SMS)
+                            </button>
+                        </div>
+
+                        <div id="otp-step-2" class="hidden space-y-3">
+                            <div class="text-xs text-emerald-400 font-bold text-center">
+                                ✓ נשלח קוד בן 4 ספרות לנייד (קוד הדגמה: <span class="underline">1234</span>)
+                            </div>
+                            <input type="text" id="login-otp-code" maxlength="4" value="1234" placeholder="הקלד 4 ספרות"
+                                class="w-full bg-obsidian-900 border border-gold-400 rounded-xl px-4 py-3 text-2xl font-display font-black text-center tracking-[0.5em] text-gold-400 outline-none">
+                            <button onclick="verifyLoginOtp()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-obsidian-950 font-black py-3.5 rounded-xl text-sm transition">
+                                אמת והיכנס לזירה
+                            </button>
+                        </div>
+
+                        <div class="pt-2 border-t border-slate-800 text-center">
+                            <button onclick="switchView('register')" class="text-xs text-gold-400 hover:text-gold-300 font-bold underline">
+                                עדיין לא רשום? הגש בקשת הצטרפות לסוחרים ←
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- VIEW 4: PENDING APPROVAL SCREEN                                  -->
+        <!-- ================================================================ -->
+        <section id="view-pending" class="hidden max-w-xl mx-auto">
+            <div class="obsidian-card rounded-3xl p-7 sm:p-10 text-center space-y-5 border border-gold-400/35">
+                <div class="w-16 h-16 rounded-2xl bg-gold-400/15 border border-gold-400/40 flex items-center justify-center mx-auto text-3xl">
+                    ⏳
+                </div>
+                <h2 class="text-2xl font-black text-white">הבקשה שלך נמצאת בבדיקת מנהל</h2>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    פרטי העסק ותעודת תו הסחר שהעלית הועברו לאימות של <strong>איתי פוזיצקי</strong>. מיד עם האישור יישלח אליך SMS עם מספר הסוחר הקבוע שלך ותיפתח עבורך הזירה.
+                </p>
+                <div class="bg-obsidian-950 border border-slate-800 rounded-2xl p-4 text-xs text-slate-400 space-y-1">
+                    <div>סטטוס נוכחי: <strong class="text-gold-400">ממתין לאימות תו סחר</strong></div>
+                    <div>זמן אישור ממוצע: עד 60 דקות בשעות הפעילות</div>
+                </div>
+                <button onclick="switchView('admin')" class="text-xs text-gold-400 underline font-bold">
+                    עבור למסך ניהול (Admin) כדי לאשר את הבקשה להדגמה ←
+                </button>
+            </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- VIEW 5: SUPER ADMIN PANEL (LOCKED BEHIND 052-7722277 + PIN)      -->
+        <!-- ================================================================ -->
+        <section id="view-admin" class="hidden">
+            
+            <!-- Admin Security Lock Screen -->
+            <div id="admin-lock-screen" class="max-w-md mx-auto obsidian-card rounded-3xl p-6 sm:p-8 text-center space-y-5 border-2 border-gold-400/40">
+                <div class="w-16 h-16 rounded-2xl bg-gold-400/15 border border-gold-400/40 flex items-center justify-center mx-auto text-3xl">
+                    🛡️
+                </div>
+                <div>
+                    <h2 class="text-2xl font-black text-white">אזור ניהול ראשי מוגן</h2>
+                    <p class="text-xs text-slate-400 mt-1">גישה מורשית למפעיל המערכת בלבד (איתי פוזיצקי)</p>
+                </div>
+                <div class="space-y-3 text-right">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">נייד מנהל ראשי מאומת:</label>
+                        <input type="tel" id="admin-phone-input" value="052-7722277" dir="ltr"
+                            class="w-full bg-obsidian-950 border border-slate-700 rounded-xl px-4 py-3 text-sm font-bold text-white text-center outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">קוד מאסטר אישי (הדגמה: 1234):</label>
+                        <input type="password" id="admin-pin-input" value="1234" maxlength="6"
+                            class="w-full bg-obsidian-950 border border-gold-400/40 rounded-xl px-4 py-3 text-lg font-black text-gold-400 text-center tracking-widest outline-none">
+                    </div>
+                    <button onclick="unlockAdmin()" class="w-full gold-gradient text-obsidian-950 font-black py-3.5 rounded-xl text-sm shadow-lg hover:brightness-110 transition">
+                        🔓 פתח לוח ניהול ראשי
+                    </button>
+                </div>
+            </div>
+
+            <!-- Unlocked Admin Dashboard -->
+            <div id="admin-dashboard" class="hidden space-y-6">
+                
+                <!-- Admin Top Bar -->
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-obsidian-850 border border-gold-400/30 rounded-2xl p-4">
+                    <div>
+                        <h2 class="text-xl font-black text-white">לוח בקרה ראשי — איתי פוזיצקי</h2>
+                        <p class="text-xs text-slate-400">ניהול מכרזים, רף תחתון סודי, תעודת זוכה, מפל הצעות ואישור סוחרים</p>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button onclick="deleteAllPilotUsers()" class="px-3.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 text-xs font-bold transition">
+                            🧹 מחק כל משתמשי הפיילוט (לפני השקה)
+                        </button>
+                        <button onclick="lockAdmin()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">
+                            🔒 נעל ניהול
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Winner Certificate & Waterfall Management -->
+                <div id="admin-winner-panel" class="obsidian-card rounded-3xl p-5 sm:p-6 border-2 border-emerald-500/40 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                        <h3 class="text-lg font-black text-emerald-400">🏆 תעודת זוכה, גביית 10% ומפל זוכים (1 ← 2 ← 3)</h3>
+                        <span id="admin-deal-stage-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-gold-400/20 text-gold-400 border border-gold-400/40">
+                            ממתין לסיום המכרז / תצוגת דמו פעילה
+                        </span>
+                    </div>
+                    <div id="admin-waterfall-content"></div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    
+                    <!-- Create New Auction Form (6 cols) -->
+                    <div class="lg:col-span-6 obsidian-card rounded-3xl p-5 sm:p-6 space-y-4">
+                        <h3 class="text-lg font-black text-gold-400 border-b border-slate-800 pb-3">
+                            🚗 פתיחת מכרז חדש (עם רף תחתון סודי)
+                        </h3>
+                        <form onsubmit="publishNewAuction(event)" class="space-y-3.5 text-sm">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-300 mb-1">כותרת הרכב (יצרן, דגם, שנה) *</label>
+                                    <input type="text" id="new-car-title" required value="ב.מ.וו 330e M-Sport • שנת 2024"
+                                        class="w-full bg-obsidian-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-300 mb-1">מספר רישוי *</label>
+                                    <input type="text" id="new-car-plate" required value="619-44-802"
+                                        class="w-full bg-obsidian-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-2.5">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-300 mb-1">בעלות (יד) *</label>
+                                    <input type="text" id="new-car-hand" required value="יד ראשונה"
+                                        class="w-full bg-obsidian-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-300 mb-1">קילומטראז׳ *</label>
+                                    <input type="text" id="new-car-km" required value="22,800 ק״מ"
+                                        class="w-full bg-obsidian-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-300 mb-1">תוקף טסט *</label>
+                                    <input type="text" id="new-car-test" required value="09/2027"
+                                        class="w-full bg-obsidian-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs outline-none">
+                                </div>
+                            </div>
+
+                            <div class="bg-gold-400/10 border border-gold-400/40 rounded-2xl p-3.5">
+                                <label class="block text-xs font-extrabold text-gold-400 mb-1">
+                                    🔒 מחיר רף תחתון סודי (Reserve Price - גלוי לך בלבד) *
+                                </label>
+                                <input type="number" id="new-car-reserve" required value="285000" step="500"
+                                    class="w-full bg-obsidian-950 border border-gold-400/50 rounded-xl px-4 py-2.5 text-lg font-black text-gold-400 tabular-nums outline-none">
+                                <p class="text-[11px] text-slate-400 mt-1">
+                                    אם אף הצעה עיוורת ב-10 הדקות הראשונות לא תגיע לסכום זה, המכרז ייפתח אוטומטית במחיר זה.
+                                </p>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-300 mb-1">אזור איסוף כללי (גלוי במכרז) *</label>
+                                    <input type="text" id="new-general-loc" required value="ראשון לציון והסביבה"
+                                        class="w-full bg-obsidian-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white text-xs outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-emerald-400 mb-1">כתובת איסוף מדויקת (נחשפת רק לזוכה) *</label>
+                                    <input type="text" id="new-exact-loc" required value="רח׳ משה לוי 14, א.ת חדש ראשון לציון (מתחם ספק)"
+                                        class="w-full bg-obsidian-950 border border-emerald-500/40 rounded-xl px-3.5 py-2.5 text-white text-xs outline-none">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1">הערות ותוספות (זכור להשחיר פרטי ספק במסמכים):</label>
+                                <textarea id="new-car-notes" rows="2" class="w-full bg-obsidian-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-200 outline-none">חבילת M-Sport מלאה, גג נפתח, חישוקי 19, תצוגה עילית, היסטוריית טיפולים מלאה. נמכר במצב AS IS על סמך המסמכים המצורפים.</textarea>
+                            </div>
+
+                            <button type="submit" class="w-full gold-gradient text-obsidian-950 font-black py-3.5 rounded-xl text-sm shadow-lg hover:brightness-110 transition">
+                                🚀 פרסם מכרז והתחל 10 דקות הצעות עיוורות
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Dealer Approvals & Discipline Committee (6 cols) -->
+                    <div class="lg:col-span-6 space-y-6">
+                        <div class="obsidian-card rounded-3xl p-5 sm:p-6 space-y-3">
+                            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                                <h3 class="text-lg font-black text-white">⏳ ממתינים לאישור כניסה</h3>
+                                <span id="pending-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-gold-400/20 text-gold-400">2</span>
+                            </div>
+                            <div id="pending-dealers-list" class="space-y-3"></div>
+                        </div>
+
+                        <div class="obsidian-card rounded-3xl p-5 sm:p-6 space-y-3">
+                            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                                <h3 class="text-lg font-black text-white">👥 סוחרים מאושרים וועדת חריגים</h3>
+                                <span class="text-xs text-slate-400">הדחה אוטומטית באי-מימוש</span>
+                            </div>
+                            <div id="active-dealers-list" class="space-y-2.5 max-h-80 overflow-y-auto pl-1"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== FOOTER WITH CLEAN BRANDING & TERMS LINK ==================== -->
+    <footer class="border-t border-slate-800/80 bg-obsidian-950 py-5 px-4 mt-10">
+        <div class="max-w-7xl mx-auto flex items-center justify-center text-xs text-slate-400 text-center">
+            <div>
+                © 2026 <strong class="text-white">BiDealer | בידילר</strong> •
+                <button onclick="openTermsModal()" class="text-gold-400 hover:text-gold-300 underline font-bold transition">
+                    תקנון ותנאי שימוש
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL: ADD TO HOME SCREEN (PWA) ==================== -->
+    <div id="pwa-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-obsidian-900 border border-gold-400/45 rounded-3xl max-w-md w-full p-6 space-y-5 shadow-2xl text-center">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-gold-400">התקנה מהירה למסך הבית</span>
+                <button onclick="closePwaModal()" class="text-slate-400 hover:text-white font-bold">✕</button>
+            </div>
+
+            <div class="flex flex-col items-center gap-2 py-2">
+                <div class="w-20 h-20 rounded-[22px] bg-gradient-to-br from-[#141B2D] to-[#06080C] border-2 border-gold-400/70 shadow-xl shadow-gold-400/15 flex items-center justify-center">
+                    <span class="font-display font-black text-3xl tracking-tight" dir="ltr">
+                        <span style="color:#FFFFFF;">Bi</span><span style="color:#F59E0B; text-shadow: 0 0 12px rgba(245,158,11,0.65);">D</span>
+                    </span>
+                </div>
+                <span class="text-xs font-bold text-white">BiDealer</span>
+                <span class="text-[11px] text-slate-400">כך ייראה האייקון בריבוע על מסך הבית בטלפון שלך</span>
+            </div>
+
+            <div id="native-install-wrapper" class="hidden">
+                <button onclick="installNativePwa()" class="w-full gold-gradient text-obsidian-950 font-black py-3.5 rounded-2xl text-sm shadow-lg hover:brightness-110 transition">
+                    📲 התקן עכשיו למסך הבית בלחיצה
+                </button>
+            </div>
+
+            <div class="bg-obsidian-950 border border-slate-800 rounded-2xl p-4 text-right space-y-3 text-xs text-slate-200 leading-relaxed">
+                <div>
+                    <div class="font-black text-gold-400 mb-0.5">🍏 באייפון (Safari):</div>
+                    <p>1. לחץ על כפתור ה<strong>שיתוף (ריבוע עם חץ למעלה ⬆️)</strong> בתחתית המסך.<br>
+                       2. גלול מטה ובחר ב-<strong>"הוסף למסך הבית" (Add to Home Screen)</strong> ואשר.</p>
+                </div>
+                <div class="border-t border-slate-800 pt-2.5">
+                    <div class="font-black text-emerald-400 mb-0.5">🤖 באנדרואיד (Chrome):</div>
+                    <p>1. לחץ על תפריט <strong>שלוש הנקודות (⋮)</strong> בפינה העליונה.<br>
+                       2. בחר ב-<strong>"התקן אפליקציה"</strong> או <strong>"הוסף למסך הבית"</strong>.</p>
+                </div>
+            </div>
+
+            <button onclick="closePwaModal()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs">
+                הבנתי, סגור
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: FULL LEGAL TERMS OF USE ==================== -->
+    <div id="terms-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+        <div class="bg-obsidian-900 border border-gold-400/40 rounded-3xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl">
+            <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg sm:text-xl font-black text-gold-400">תקנון, תנאי שימוש והסכם מסגרת מחייב — BiDealer | בידילר</h3>
+                    <p class="text-xs text-slate-400">מופעל על ידי איתי פוזיצקי, עוסק מורשה כדין בישראל • מעודכן: דצמבר 2026</p>
+                </div>
+                <button onclick="closeTermsModal()" class="p-2 rounded-xl bg-obsidian-850 text-slate-300 hover:text-white font-bold">✕</button>
+            </div>
+            <div class="p-5 sm:p-7 overflow-y-auto space-y-5 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                
+                <div class="space-y-2">
+                    <h4 class="font-black text-gold-400 text-base">1. מבוא, הגדרות ועסקת B2B בין סוחרים</h4>
+                    <p><strong>1.1.</strong> פלטפורמת <strong>BiDealer | בידילר</strong> (להלן: <strong>"הפלטפורמה"</strong> או <strong>"המערכת"</strong>) מופעלת ומנוהלת על ידי <strong>איתי פוזיצקי</strong>, עוסק מורשה כדין בישראל (להלן: <strong>"המפעיל"</strong>).</p>
+                    <p><strong>1.2.</strong> הפלטפורמה מהווה זירת מכרזים דיגיטלית סגורה (B2B) המיועדת <strong>אך ורק לסוחרי רכב מורשים</strong> המחזיקים ברישיון סחר בר-תוקף מטעם משרד התחבורה (להלן: <strong>"תו סחר"</strong>) ורשומים כדין כעוסק מורשה או כחברה בע"מ במדינת ישראל (להלן: <strong>"המשתמש"</strong> או <strong>"הסוחר"</strong>).</p>
+                    <p><strong>1.3.</strong> אישור תקנון זה בעת ההרשמה למערכת, באמצעות סימון תיבת האישור וחתימה דיגיטלית, מהווה הסכם משפטי מחייב לכל דבר ועניין בין המשתמש לבין המפעיל.</p>
+                    <p><strong>1.4. אי-תחולת חוק הגנת הצרכן:</strong> המשתמש מצהיר ומאשר כי התקשרותו ופעילותו במערכת נעשות במסגרת עסקו כסוחר רכב מקצועי, ולא כ"צרכן". לפיכך, הוראות חוק הגנת הצרכן, התשמ"א-1981 (לרבות הוראות בדבר ביטול עסקת מכר מרחוק) אינן חלות על פעילותו במערכת.</p>
+                </div>
+
+                <div class="space-y-2">
+                    <h4 class="font-black text-gold-400 text-base">2. מבנה העסקה (Back-to-Back), מכרז ללא בדיקה פיזית ומצב AS IS</h4>
+                    <p><strong>2.1. עסקת גב-אל-גב ושמירת סודיות מקורות:</strong> המשתמש מאשר ומסכים כי הרכבים המוצעים בזירה נרכשים על ידי המפעיל מצדדים שלישיים (ספקים, חברות ליסינג, יבואנים, מגרשי טרייד-אין ובעלי רכבים) ונמכרים למשתמש הזוכה ישירות על ידי המפעיל באמצעות תו הסחר של המפעיל, מבלי לחשוף את זהות מקור הרכב.</p>
+                    <p><strong>2.2. מכרז דיגיטלי מרחוק ללא בדיקה פיזית:</strong> המשתמש מאשר ומסכים כי המכרזים בפלטפורמה מתנהלים מרחוק, וכי <strong>לא מתאפשרת בדיקה פיזית של הרכב בטרם הגשת ההצעות והזכייה</strong>. הצעת המשתמש מוגשת מרצונו החופשי, כסוחר רכב מקצועי, <strong>אך ורק על סמך התמונות, רישיון הרכב, דוח מרכז הסליקה של חברות הביטוח, טופסי הבדיקה (ככל שצורפו) והמפרט הטכני שהוצגו בדף המכרז</strong>.</p>
+                    <p><strong>2.3. אמינות התיעוד, תמחור הסיכון ורכישה במצב AS IS:</strong> המפעיל מציג בדף המכרז בשקיפות מלאה את כלל המסמכים והתמונות המצויים ברשותו (בכפוף להשחרת פרטים מזהים של מקור הרכב). מעבר לאמור במפורש במסמכים המצורפים, כל רכב נמכר במצבו כפי שהוא (<strong>AS IS</strong>) וללא כל אחריות מצד המפעיל לליקויים מכניים, חשמליים, פנימיים או נסתרים שאינם משתקפים בתמונות או במסמכים שהוצגו. בהיותו איש מקצוע בענף הרכב, המשתמש מצהיר כי שקלל בהצעתו את העובדה שלא בוצעה בדיקה פיזית מוקדמת, ומוותר ויתור סופי ומוחלט על כל טענת אי-התאמה לפי חוק המכר, התשכ"ח-1968, בגין כל פגם או ליקוי שלא נסתרו במפורש על ידי המסמכים שצורפו למכרז.</p>
+                    <p><strong>2.4. אחריות לבדיקת נתונים משלימים:</strong> על המשתמש מוטלת האחריות הבלעדי לבדוק בטרם הגשת הצעה את מצבו הרישומי של הרכב, לרבות בדיקת רשם המשכונות, שעבודים, עיקולים ונתוני משרד הרישוי, ככל שלא צורפו במלואם לדף המכרז.</p>
+                </div>
+
+                <div class="space-y-2">
+                    <h4 class="font-black text-gold-400 text-base">3. תנאי סף להרשמה, אימות זהות ואבטחת חשבון</h4>
+                    <p><strong>3.1.</strong> הכניסה למערכת מותנית בבדיקה ואישור פרטני של המפעיל, אשר רשאי לסרב לאשר הרשמה או לבטל הרשאה בכל עת, לפי שיקול דעתו הבלעדי ומבלי לנמק את החלטתו.</p>
+                    <p><strong>3.2.</strong> לצורך פתיחת חשבון, מחויב המשתמש למסור פרטים מלאים ומדויקים ולהעלות מסמכי מקור ברורים ותקפים: <strong>עוסק מורשה:</strong> צילום תעודת תו סחר בתוקף + צילום תעודת זהות (כולל ספח) של בעל העסק. <strong>חברה בע"מ:</strong> צילום תעודת תו סחר בתוקף + תעודת התאגדות מרשם החברות ומספר ח.פ.</p>
+                    <p><strong>3.3. מספר סוחר אישי ודיסקרטיות:</strong> עם אישורו, יוקצה למשתמש מספר זיהוי קבוע וייחודי במערכת. זהותו של המשתמש תישמר חסויה מפני יתר המשתתפים במהלך המכרז (אשר יראו את מספר הסוחר בלבד), אך תיחשף במלואה בפני המפעיל לצורך השלמת העסקה והעברת הבעלות.</p>
+                    <p><strong>3.4. אישיות החשבון ואבטחה:</strong> הגישה לחשבון מתבצעת באמצעות אימות דו-שלבי (SMS OTP) לטלפון הנייד הרשום. החשבון הינו אישי ואינו ניתן להעברה. כל הצעה שתוגש מתוך חשבון המשתמש תחייב אותו באופן מלא ובלתי חוזר.</p>
+                </div>
+
+                <div class="space-y-2">
+                    <h4 class="font-black text-gold-400 text-base">4. מנגנון המכירה הפומבית, הצעות עיוורות ורף תחתון סודי</h4>
+                    <p><strong>4.1. שלב טרום-מכרז (10 דקות של הצעות פתיחה עיוורות):</strong> במהלך 10 הדקות שקודמות לפתיחת הזירה החיה, רשאים המשתמשים לעיין בתיעוד הרכב ולהגיש הצעות פתיחה ראשוניות חסויות. הצעת פתיחה שהוגשה הינה הצעה מחייבת לכל דבר ועניין.</p>
+                    <p><strong>4.2. רף תחתון סודי (Reserve Price):</strong> המפעיל קובע מראש עבור כל מכרז מחיר רף תחתון סודי שאינו גלוי למשתתפים. בתום 10 דקות טרום-המכרז תיפתח הזירה החיה: ככל שההצעה החסויה הגבוהה ביותר עומדת או עולה על הרף התחתון הסודי – ייפתח המכרז החי במחיר זה כשהסוחר שהגיש אותה מוביל. ככל שאף הצעה לא הגיעה לרף התחתון הסודי – תציב המערכת אוטומטית את <strong>מחיר הרף התחתון הסודי כהצעת פתיחה מחייבת</strong>.</p>
+                    <p><strong>4.3. ספירה לאחור דינמית והגשת הצעות:</strong> מרגע פתיחת הזירה החיה, רץ שעון ספירה לאחור דינמי ב-6 שלבים (קפיצות של 2,000 ₪, 1,000 ₪ ו-500 ₪ בהתאמה למשך השעון), כאשר כל הגשת הצעה מאפסת את שעון הסבב הנוכחי. לחיצה על כפתור הגשת הצעה מהווה קיבול משפטי מחייב ובלתי ניתן לביטול.</p>
+                    <p><strong>4.4. ביטול מכרז אוטומטי:</strong> במקרה שבו נפתחה הזירה החיה במחיר הרף התחתון הסודי (בהיעדר הצעות מוקדמות שעברו אותו) ולא הוגשה כל הצעת המשך מצד המשתתפים עד לתום כלל סבבי הספירה לאחור, יבוטל המכרז אוטומטית ולא תשתכלל עסקה.</p>
+                </div>
+
+                <div class="space-y-2">
+                    <h4 class="font-black text-gold-400 text-base">5. תנאי זכייה, קבלות, מקדמה חלוטה (10%), נעילת תו סחר ואיסוף הרכב</h4>
+                    <p><strong>5.1. המחיר, קבלות ותנאי מיסוי:</strong> כל המחירים הנקובים במערכת הינם מחירים סופיים בשקלים חדשים (₪) לתשלום בפועל על ידי הזוכה (כולל מע"מ ככל שחל על פי דין בעסקאות רכב משומש בהתאם לסעיף 5 לחוק מס ערך מוסף, התשל"ו-1975). כנגד התשלומים שיבוצעו יופקו לזוכה קבלה כדין על סכום ההעברה, הסכם מכר והעברת בעלות על שם תו הסחר הרשום.</p>
+                    <p><strong>5.2. מקדמה מיידית ללא החזר (10%):</strong> מיד עם הזכייה במכרז ובאותו יום עסקים, מתחייב הזוכה להעביר לחשבון המפעיל מקדמה בשיעור של <strong>10% מסכום הזכייה</strong> בהעברה בנקאית / העברת זה"ב, ולהמציא אסמכתא למפעיל. סכום זה מהווה מקדמה מחייבת ופיצוי מוסכם מראש שאינו בר-השבה בשום מקרה של ביטול מצד הזוכה.</p>
+                    <p><strong>5.3. השלמת היתרה (90%):</strong> יתרת התמורה תועבר במלואה לחשבון המפעיל בתוך <strong>2 ימי עסקים</strong> ממועד הזכייה.</p>
+                    <p><strong>5.4. נעילת העברת בעלות על תו הסחר הרשום בלבד (Anti-Brokerage):</strong> העברת הבעלות מתו הסחר של המפעיל תתבצע <strong>אך ורק על שם תו הסחר הספציפי שהמשתמש הזוכה העלה בעת ההרשמה ואושר במערכת</strong>. חל איסור מוחלט לרשום בעלות על שם צד שלישי, סוחר אחר, חברה קשורה או לקוח פרטי.</p>
+                    <p><strong>5.5. מיקום הרכב ואיסופו על ידי הזוכה:</strong> בדף המכרז יצוין האזור הכללי שבו נמצא הרכב (כגון ראשון לציון והסביבה). המיקום המדויק לאיסוף יימסר לזוכה אך ורק לאחר השלמת הזכייה והתשלום. איסוף הרכב והובלתו חלים במלואם על הזוכה ועל חשבונו בלבד בתוך <strong>2 ימי עסקים</strong> ממועד השלמת התשלום והעברת הבעלות.</p>
+                </div>
+
+                <div class="space-y-2">
+                    <h4 class="font-black text-gold-400 text-base">6. הפרת זכייה, מפל זוכים, הדחה לצמיתות וועדת משמעת</h4>
+                    <p><strong>6.1. הפרה יסודית וביטול:</strong> אי-תשלום מקדמת ה-10% ביום הזכייה, אי-השלמת היתרה תוך 2 ימי עסקים, או סירוב להעביר בעלות על שם תו הסחר הרשום, יהוו הפרה יסודית ויקנו למפעיל את הזכות לבטל את הזכייה לאלתר.</p>
+                    <p><strong>6.2. מפל זוכים (העברת הזכייה למציע הבא):</strong> בוטלה זכייתו של הזוכה הראשון מחמת הפרה, רשאי המפעיל לפנות למציע שדורג במקום השני במכרז (וככל שיסרב – למציע השלישי וכן הלאה) ולהציע לו לרכוש את הרכב במחיר הצעתו האחרונה.</p>
+                    <p><strong>6.3. הדחה לצמיתות:</strong> סוחר שהפר את זכייתו ולא השלים את הרכישה <strong>יודח לצמיתות מהפלטפורמה</strong>. חשבונו, מספר הטלפון הנייד, מספר תו הסחר ומספר הח.פ / ע.מ ייחסמו לצמיתות, וכל מקדמה ששילם תחולט כפיצוי מוסכם מראש ללא צורך בהוכחת נזק.</p>
+                    <p><strong>6.4. ועדת חריגים ופיצוי מוסכם (10%):</strong> סוחר שהודח לצמיתות יוכל להגיש בקשה מיוחדת לדיון בפני המפעיל ("ועדת משמעת") לקבלת <strong>הזדמנות אחרונה וחד-פעמית</strong>, המותנית מראש בתשלום <strong>פיצוי מוסכם בשיעור של 10% מסכום ההצעה שבה זכה המשתמש וביטל</strong>.</p>
+                </div>
+
+                <div class="space-y-2">
+                    <h4 class="font-black text-gold-400 text-base">7. קניין רוחני, איסור עקיפה וסמכות שיפוט</h4>
+                    <p><strong>7.1.</strong> כל זכויות הקניין הרוחני בפלטפורמה, לרבות השם <strong>BiDealer | בידילר</strong>, הלוגו והאלגוריתם, שייכים בלעדית למפעיל.</p>
+                    <p><strong>7.2. איסור עקיפת המפעיל:</strong> המשתמש מתחייב שלא לפנות ישירות לספק/מקור הרכב שהוצע במערכת ולא לכרות עמו עסקה ישירה מחוץ לפלטפורמה. הפרת סעיף זה תחייב בפיצוי מוסכם של 15,000 ₪ ללא צורך בהוכחת נזק.</p>
+                    <p><strong>7.3. סמכות שיפוט:</strong> על תקנון זה יחולו אך ורק דיני מדינת ישראל. סמכות השיפוט הבלעדית נתונה לבתי המשפט המוסמכים במחוז מרכז (ראשון לציון) בלבד.</p>
+                </div>
+
+            </div>
+            <div class="p-4 border-t border-slate-800 flex justify-end">
+                <button onclick="closeTermsModal()" class="gold-gradient text-obsidian-950 font-black px-6 py-2.5 rounded-xl text-sm">
+                    סגור תקנון
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: WHATSAPP DEALER DISPATCH ==================== -->
+    <div id="whatsapp-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-obsidian-900 border border-emerald-500/40 rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-black text-emerald-400">📲 הזנקת סוחרים בוואטסאפ</h3>
+                <button onclick="closeWhatsAppModal()" class="text-slate-400 hover:text-white font-bold">✕</button>
+            </div>
+            <p class="text-xs text-slate-300">
+                הודעה מוכנה להפצה בקבוצת הסוחרים המאושרים (כוללת קישור ישיר לחדר ההצעות העיוורות):
+            </p>
+            <textarea id="whatsapp-message-box" rows="7" class="w-full bg-obsidian-950 border border-slate-700 rounded-2xl p-3.5 text-xs sm:text-sm text-white leading-relaxed outline-none"></textarea>
+            <div class="flex gap-2.5">
+                <button onclick="copyWhatsAppText()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white font-bold py-3 rounded-xl text-xs sm:text-sm transition">
+                    📋 העתק הודעה
+                </button>
+                <a id="whatsapp-direct-link" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-black py-3 rounded-xl text-xs sm:text-sm text-center transition">
+                    פתח וואטסאפ ושלח ↗
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: DOCUMENT PREVIEW ==================== -->
+    <div id="doc-preview-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-obsidian-900 border border-gold-400/40 rounded-3xl max-w-xl w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 id="doc-modal-title" class="text-lg font-black text-gold-400">תצוגת מסמך</h3>
+                <button onclick="document.getElementById('doc-preview-modal').classList.add('hidden')" class="text-slate-400 hover:text-white font-bold">✕</button>
+            </div>
+            <div id="doc-modal-body" class="bg-obsidian-950 border border-slate-800 rounded-2xl p-4 text-xs sm:text-sm text-slate-200 space-y-2 leading-relaxed"></div>
+            <div class="text-[11px] text-gold-400/90 bg-gold-400/10 border border-gold-400/25 rounded-xl p-2.5">
+                🔒 פרטי הבעלים הקודם / הספק הושחרו במסמך זה בהתאם לתקנון BiDealer | בידילר.
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== FIREBASE REALTIME CLOUD SYNC + AUCTION ENGINE ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import {
+            getDatabase,
+            ref,
+            set,
+            onValue,
+            onDisconnect
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBgWzbvNd-w1XihkJmHGWPyVejZBzZu7YE",
+            authDomain: "bidealer.firebaseapp.com",
+            databaseURL: "https://bidealer-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "bidealer",
+            storageBucket: "bidealer.firebasestorage.app",
+            messagingSenderId: "1046916094462",
+            appId: "1:1046916094462:web:7bb5a29753c4eaadcc08af"
+        };
+
+        const fbApp = initializeApp(firebaseConfig);
+        const fbDb = getDatabase(fbApp);
+
+        let soundEnabled = true;
+        let simSpeed = 1;
+        let activeViewers = 14;
+        let manualViewerOverride = false;
+        let deferredInstallPrompt = null;
+        let incrementOverlayTimeout = null;
+        let lastWholeSecondPlayed = -1;
+        let isApplyingRemoteState = false;
+
+        const LIVE_STAGES = {
+            1: { duration: 50, increment: 2000, centiseconds: false, label: 'שעון זירה חי' },
+            2: { duration: 30, increment: 2000, centiseconds: false, label: 'שעון זירה חי' },
+            3: { duration: 30, increment: 1000, centiseconds: false, label: 'שעון זירה חי' },
+            4: { duration: 20, increment: 1000, centiseconds: false, label: 'שעון זירה חי' },
+            5: { duration: 10, increment: 500,  centiseconds: true,  label: 'שעון זירה חי' },
+            6: { duration: 10, increment: 500,  centiseconds: true,  label: '10 שניות אחרונות!' }
+        };
+
+        const clientSessionId = 'sess_' + Math.random().toString(36).slice(2, 10);
+        const myPresenceRef = ref(fbDb, 'bidealer_live/presence/' + clientSessionId);
+        set(myPresenceRef, true);
+        onDisconnect(myPresenceRef).remove();
+
+        onValue(ref(fbDb, 'bidealer_live/presence'), (snap) => {
+            if (!manualViewerOverride) {
+                const count = snap.exists() ? Object.keys(snap.val()).length : 1;
+                activeViewers = count;
+                updateLegalViewerUI();
+            }
+        });
+
+        function syncStateToCloud() {
+            if (isApplyingRemoteState) return;
+            try {
+                set(ref(fbDb, 'bidealer_live/state'), {
+                    vehicleData,
+                    auction: {
+                        ...auction,
+                        updatedAt: Date.now()
+                    },
+                    pendingDealers,
+                    approvedDealers
+                });
+            } catch (e) {}
+        }
+
+        onValue(ref(fbDb, 'bidealer_live/state'), (snap) => {
+            if (!snap.exists()) return;
+            const data = snap.val();
+            isApplyingRemoteState = true;
+            try {
+                if (data.vehicleData) {
+                    vehicleData = data.vehicleData;
+                    renderVehicleDetails();
+                }
+                if (data.auction) {
+                    const prevStep = auction.liveStep;
+                    auction = {
+                        ...auction,
+                        ...data.auction,
+                        blindBids: data.auction.blindBids || [],
+                        liveHistory: data.auction.liveHistory || [],
+                        waterfallQueue: data.auction.waterfallQueue || []
+                    };
+                    if (auction.phase === 'LIVE' && prevStep !== auction.liveStep) {
+                        const prevInc = LIVE_STAGES[prevStep]?.increment || 2000;
+                        const newInc = LIVE_STAGES[auction.liveStep]?.increment || 2000;
+                        if (newInc < prevInc) triggerBigIncrementDropAlert(newInc);
+                    }
+                    document.getElementById('blind-bids-count').textContent = auction.blindBids.length;
+                    const myBid = auction.blindBids.find(b => b.dealerId === currentUser.id);
+                    document.getElementById('my-blind-bid-status').innerHTML = myBid
+                        ? `הצעתך החסויה: <strong class="text-emerald-400">${formatILS(myBid.amount)}</strong>`
+                        : 'טרם הוגשה הצעה';
+                    renderAuctionPhaseUI();
+                    renderLiveFeed();
+                }
+                if (data.pendingDealers) pendingDealers = data.pendingDealers;
+                if (data.approvedDealers) approvedDealers = data.approvedDealers;
+                if (!document.getElementById('admin-dashboard').classList.contains('hidden')) {
+                    renderAdminLists();
+                }
+            } finally {
+                isApplyingRemoteState = false;
+            }
+        });
+
+        function generateHomeScreenAppIcon() {
+            try {
+                const size = 512;
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+
+                const bgGrad = ctx.createLinearGradient(0, 0, size, size);
+                bgGrad.addColorStop(0, '#141B2D');
+                bgGrad.addColorStop(1, '#06080C');
+                ctx.fillStyle = bgGrad;
+                ctx.fillRect(0, 0, size, size);
+
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+                ctx.lineWidth = 14;
+                ctx.strokeRect(24, 24, size - 48, size - 48);
+
+                ctx.font = '900 185px Outfit, Heebo, Arial, sans-serif';
+                ctx.textBaseline = 'middle';
+
+                const biWidth = ctx.measureText('Bi').width;
+                const dWidth = ctx.measureText('D').width;
+                const totalWidth = biWidth + dWidth;
+                const startX = (size - totalWidth) / 2;
+                const centerY = size / 2 + 8;
+
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillText('Bi', startX, centerY);
+
+                ctx.save();
+                ctx.shadowColor = 'rgba(245, 158, 11, 0.65)';
+                ctx.shadowBlur = 24;
+                ctx.fillStyle = '#F59E0B';
+                ctx.fillText('D', startX + biWidth, centerY);
+                ctx.restore();
+
+                const iconDataUrl = canvas.toDataURL('image/png');
+                document.getElementById('dynamic-apple-icon').href = iconDataUrl;
+                document.getElementById('dynamic-favicon').href = iconDataUrl;
+
+                const manifestObj = {
+                    name: 'BiDealer | בידילר',
+                    short_name: 'BiDealer',
+                    description: 'זירת המכרזים הסגורה לסוחרים',
+                    start_url: '.',
+                    display: 'standalone',
+                    background_color: '#090B10',
+                    theme_color: '#090B10',
+                    icons: [
+                        {
+                            src: iconDataUrl,
+                            sizes: '512x512',
+                            type: 'image/png',
+                            purpose: 'any maskable'
+                        }
+                    ]
+                };
+                const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
+                document.getElementById('dynamic-manifest').href = URL.createObjectURL(manifestBlob);
+            } catch (e) {}
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            document.getElementById('native-install-wrapper').classList.remove('hidden');
+        });
+
+        window.openPwaModal = () => document.getElementById('pwa-modal').classList.remove('hidden');
+        window.closePwaModal = () => document.getElementById('pwa-modal').classList.add('hidden');
+        window.installNativePwa = async () => {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            closePwaModal();
+        };
+
+        function triggerBigIncrementDropAlert(newIncrement) {
+            const overlay = document.getElementById('increment-drop-overlay');
+            const card = document.getElementById('increment-drop-card');
+            const iconEl = document.getElementById('increment-drop-icon');
+            const titleEl = document.getElementById('increment-drop-title');
+            const subEl = document.getElementById('increment-drop-sub');
+
+            if (newIncrement === 1000) {
+                iconEl.textContent = '⚡';
+                titleEl.textContent = 'מדרגת הקפיצה ירדה ל-1,000 ₪!';
+                subEl.textContent = 'כל לחיצה מקפיצה כעת ב-1,000 ₪ בלבד';
+            } else if (newIncrement === 500) {
+                iconEl.textContent = '🔥';
+                titleEl.textContent = 'מדרגת הקפיצה ירדה ל-500 ₪!';
+                subEl.textContent = 'כל לחיצה מקפיצה כעת ב-500 ₪ בלבד';
+            }
+
+            overlay.classList.remove('hidden');
+            card.classList.remove('increment-pop-anim');
+            void card.offsetWidth;
+            card.classList.add('increment-pop-anim');
+
+            if (incrementOverlayTimeout) clearTimeout(incrementOverlayTimeout);
+            incrementOverlayTimeout = setTimeout(() => {
+                overlay.classList.add('hidden');
+            }, 2000);
+        }
+
+        let currentUser = {
+            id: '4829',
+            name: 'דניאל כהן',
+            businessName: 'כהן מוטורס בע״מ',
+            phone: '050-1234567',
+            tradeLicense: '77412',
+            isPilot: false,
+            status: 'ACTIVE'
+        };
+
+        let vehicleData = {
+            lotId: '#BD-2026-109',
+            title: 'מרצדס C200 AMG Line • שנת 2024',
+            plate: '412-89-302',
+            generalLocation: 'ראשון לציון והסביבה',
+            exactLocation: 'רח׳ משה לוי 14, א.ת חדש ראשון לציון (מתחם מסירה סגור)',
+            notes: 'חבילת AMG Line מלאה, גג פנורמי נפתח, תצוגה עילית, חישוקי 19 אינץ׳, מצלמות 360, היסטוריית טיפולים מלאה במוסך יבואן (התחייבות בבדיקה).',
+            specs: [
+                { label: 'יצרן ודגם', value: 'מרצדס-בנץ C200' },
+                { label: 'רמת גימור', value: 'AMG Line אוט׳' },
+                { label: 'שנת עלייה לכביש', value: '2024 (חודש 05)' },
+                { label: 'בעלות (יד)', value: 'יד ראשונה' },
+                { label: 'קילומטראז׳', value: '24,600 ק״מ' },
+                { label: 'תוקף טסט', value: '05/2027' },
+                { label: 'מקוריות', value: 'פרטית (מוסתר ספק)' },
+                { label: 'מנוע וגיר', value: '1.5 טורבו 204 כ״ס' },
+                { label: 'תנאי מכר', value: 'AS IS • תו סחר בלבד' }
+            ],
+            photos: [
+                'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=1200&q=80',
+                'https://images.unsplash.com/photo-1617531653332-bd46c24f2068?auto=format&fit=crop&w=1200&q=80',
+                'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1200&q=80',
+                'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80'
+            ],
+            docs: [
+                {
+                    title: 'רישיון רכב בתוקף (סרוק)',
+                    badge: 'הושחרו פרטי ספק',
+                    details: 'מספר רישוי: 412-89-302 | תוצר: מרצדס-בנץ | דגם: C200 AMG | בעלות קודמת: 00 (יד ראשונה) | תוקף רישיון: 20/05/2027 | ללא שעבודים או עיקולים רשומים.'
+                },
+                {
+                    title: 'דוח מרכז הסליקה של חברות הביטוח',
+                    badge: 'נקי מתביעות',
+                    details: 'בדיקת היסטוריית תביעות ביטוח 7 שנים אחורה: אפס תביעות ביטוח, אפס אירועי ירידת ערך, הרכב לא הוכרז כאובדן להלכה או אובדן גמור.'
+                },
+                {
+                    title: 'טופס בדיקה ממוחשבת (מכון מוסמך)',
+                    badge: 'שלדה נקייה',
+                    details: 'מנוע וגיר: תקינים ללא נזילות. שלדה ומרכב: נקיים לחלוטין מתאונות או תיקוני צבע. צמיגים ומערכות בטיחות: תקינים.'
+                }
+            ]
+        };
+
+        let auction = {
+            phase: 'PREBID',
+            preBidSecondsLeft: 600,
+            hiddenReserveFloor: 285000,
+            blindBids: [
+                { dealerId: '7104', name: 'אורן לוי', business: 'לוי טרייד בע״מ', phone: '052-9988776', tradeLicense: '66210', amount: 280000 }
+            ],
+            openedByReserve: false,
+            liveBidsCountAfterOpen: 0,
+            liveStep: 1,
+            liveSecondsLeft: 50,
+            currentPrice: 285000,
+            leaderId: null,
+            leaderLabel: 'הצעת פתיחה ראשונית',
+            liveHistory: [],
+            waterfallQueue: [],
+            activeWinnerIndex: 0,
+            dealStage: 'AWAITING_DEPOSIT'
+        };
+
+        let pendingDealers = [
+            {
+                id: 'req-1',
+                track: 'DEALER',
+                name: 'רועי אברהם',
+                phone: '054-7711223',
+                entityType: 'חברה בע״מ',
+                businessName: 'אברהם פרימיום קארס בע״מ',
+                taxId: '514892013',
+                tradeLicense: '91204',
+                docsSummary: 'תו סחר #91204 + תעודת התאגדות'
+            },
+            {
+                id: 'req-2',
+                track: 'PILOT',
+                name: 'גיא (חבר לבדיקות)',
+                phone: '052-3344556',
+                entityType: 'חשבון פיילוט / בדיקה',
+                businessName: 'בדיקת מערכת',
+                taxId: '—',
+                tradeLicense: 'PILOT-01',
+                docsSummary: 'ללא תו סחר (מצב פיילוט)'
+            }
+        ];
+
+        let approvedDealers = [
+            { id: '4829', name: 'דניאל כהן', businessName: 'כהן מוטורס בע״מ', phone: '050-1234567', tradeLicense: '77412', isPilot: false, status: 'ACTIVE', cancelledBid: 0 },
+            { id: '7104', name: 'אורן לוי', businessName: 'לוי טרייד בע״מ', phone: '052-9988776', tradeLicense: '66210', isPilot: false, status: 'ACTIVE', cancelledBid: 0 },
+            { id: '3319', name: 'מאור חדד', businessName: 'חדד רכבים', phone: '053-6655443', tradeLicense: '54901', isPilot: false, status: 'ACTIVE', cancelledBid: 0 },
+            { id: '9012', name: 'שמעון פרץ', businessName: 'פרץ אוטו', phone: '050-8877665', tradeLicense: '41209', isPilot: false, status: 'BANNED', cancelledBid: 292000 }
+        ];
+
+        function playTone(type) {
+            if (!soundEnabled || typeof Tone === 'undefined') return;
+            try {
+                if (Tone.context.state !== 'running') Tone.start();
+                const synth = new Tone.Synth({
+                    oscillator: { type: 'triangle' },
+                    envelope: { attack: 0.01, decay: 0.12, sustain: 0.05, release: 0.15 }
+                }).toDestination();
+                if (type === 'bid') synth.triggerAttackRelease('G5', '16n');
+                else if (type === 'tick') synth.triggerAttackRelease('C6', '32n');
+                else if (type === 'stage') synth.triggerAttackRelease('E5', '8n');
+                else if (type === 'drop') {
+                    synth.triggerAttackRelease('A5', '16n');
+                    setTimeout(() => synth.triggerAttackRelease('E5', '8n'), 100);
+                }
+                else if (type === 'win') {
+                    synth.triggerAttackRelease('C5', '16n');
+                    setTimeout(() => synth.triggerAttackRelease('E5', '16n'), 110);
+                    setTimeout(() => synth.triggerAttackRelease('G5', '8n'), 220);
+                }
+            } catch (e) {}
+        }
+
+        window.toggleSound = () => {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-btn').textContent = soundEnabled ? '🔊' : '🔇';
+            showToast(soundEnabled ? 'צלילי זירה הופעלו' : 'צלילי זירה הושתקו', 'info');
+        };
+
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            const styles = {
+                success: 'bg-emerald-950/95 border-emerald-500 text-emerald-100',
+                warning: 'bg-yellow-950/95 border-gold-400 text-gold-100',
+                error: 'bg-red-950/95 border-red-500 text-red-100',
+                info: 'bg-obsidian-850/95 border-gold-400/60 text-white'
+            };
+            el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-bold transition-all ${styles[type] || styles.info}`;
+            el.textContent = msg;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 300);
+            }, 4200);
+        }
+
+        window.switchView = (view) => {
+            ['arena', 'register', 'guest', 'pending', 'admin'].forEach(v => {
+                document.getElementById(`view-${v}`).classList.add('hidden');
+                const tab = document.getElementById(`tab-${v}`);
+                tab.classList.remove('bg-gold-400', 'text-obsidian-950', 'shadow', 'font-bold');
+                tab.classList.add('text-slate-300', 'font-semibold');
+            });
+            document.getElementById(`view-${view}`).classList.remove('hidden');
+            const activeTab = document.getElementById(`tab-${view}`);
+            activeTab.classList.remove('text-slate-300', 'font-semibold');
+            activeTab.classList.add('bg-gold-400', 'text-obsidian-950', 'shadow', 'font-bold');
+
+            if (view === 'admin') renderAdminLists();
+        };
+
+        function updateLegalViewerUI() {
+            const textEl = document.getElementById('legal-viewer-text');
+            const btnEl = document.getElementById('viewer-toggle-btn');
+            if (activeViewers >= 10) {
+                textEl.textContent = `${activeViewers} סוחרים צופים בזירה כעת`;
+                textEl.className = 'font-bold text-emerald-300';
+                btnEl.textContent = `👁️ צופים: ${activeViewers}`;
+            } else {
+                textEl.textContent = 'הזירה פתוחה למשתתפים מאושרים';
+                textEl.className = 'font-bold text-slate-300';
+                btnEl.textContent = `👁️ צופים: ${activeViewers}`;
+            }
+        }
+
+        window.toggleViewerCountDemo = () => {
+            manualViewerOverride = true;
+            activeViewers = activeViewers >= 10 ? 7 : 14;
+            updateLegalViewerUI();
+            showToast(
+                activeViewers >= 10
+                    ? `מונה צופים פעיל: ${activeViewers} משתתפים אמיתיים`
+                    : 'פחות מ-10 צופים: המספר מוסתר כחוק ומוצג סטטוס ניטרלי',
+                'info'
+            );
+        };
+
+        function renderVehicleDetails() {
+            document.getElementById('display-lot-id').textContent = vehicleData.lotId;
+            document.getElementById('display-general-location').textContent = vehicleData.generalLocation;
+            document.getElementById('display-car-title').textContent = vehicleData.title;
+            document.getElementById('display-plate').textContent = `מס׳ רישוי: ${vehicleData.plate}`;
+            document.getElementById('display-car-notes').textContent = vehicleData.notes;
+
+            document.getElementById('main-car-photo').src = vehicleData.photos[0];
+            const thumbsHtml = vehicleData.photos.map((url, idx) => `
+                <button onclick="document.getElementById('main-car-photo').src='${url}'"
+                    class="rounded-xl overflow-hidden aspect-[16/10] border-2 ${idx === 0 ? 'border-gold-400' : 'border-slate-800 hover:border-gold-400/60'} transition">
+                    <img src="${url}" onerror="this.src='https://placehold.co/300x200/0F131C/FBBF24?text=Photo'" class="w-full h-full object-cover">
+                </button>
+            `).join('');
+            document.getElementById('car-thumbnails').innerHTML = thumbsHtml;
+
+            document.getElementById('car-specs-grid').innerHTML = vehicleData.specs.map(s => `
+                <div class="bg-obsidian-950/90 border border-slate-800/90 rounded-2xl p-3">
+                    <div class="text-[11px] text-slate-400">${s.label}</div>
+                    <div class="font-extrabold text-white mt-0.5">${s.value}</div>
+                </div>
+            `).join('');
+
+            document.getElementById('car-documents-list').innerHTML = vehicleData.docs.map((doc, idx) => `
+                <div class="flex items-center justify-between gap-3 bg-obsidian-950/90 border border-slate-800 hover:border-gold-400/40 rounded-2xl p-3.5 transition">
+                    <div>
+                        <div class="text-sm font-bold text-white">${doc.title}</div>
+                        <span class="inline-block mt-1 text-[10px] px-2 py-0.5 rounded bg-gold-400/15 text-gold-400 font-semibold">${doc.badge}</span>
+                    </div>
+                    <button onclick="openDocPreview(${idx})" class="px-3.5 py-2 rounded-xl bg-obsidian-800 hover:bg-gold-400 hover:text-obsidian-950 text-gold-400 text-xs font-extrabold transition shrink-0">
+                        צפה במסמך
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        window.openDocPreview = (idx) => {
+            const doc = vehicleData.docs[idx];
+            document.getElementById('doc-modal-title').textContent = doc.title;
+            document.getElementById('doc-modal-body').textContent = doc.details;
+            document.getElementById('doc-preview-modal').classList.remove('hidden');
+        };
+
+        window.submitBlindBid = () => {
+            if (currentUser.status === 'BANNED') {
+                showToast('חשבונך חסום לצמיתות. פנה לוועדת חריגים.', 'error');
+                return;
+            }
+            const input = document.getElementById('blind-bid-input');
+            const val = Number(input.value);
+            if (!val || val < 10000) {
+                showToast('נא להזין סכום תקין להצעת הפתיחה', 'warning');
+                return;
+            }
+
+            const existing = auction.blindBids.find(b => b.dealerId === currentUser.id);
+            if (existing) {
+                if (val <= existing.amount) {
+                    showToast(`הצעתך הקודמת (${formatILS(existing.amount)}) גבוהה או שווה. ניתן לעדכן רק כלפי מעלה.`, 'warning');
+                    return;
+                }
+                existing.amount = val;
+            } else {
+                auction.blindBids.push({
+                    dealerId: currentUser.id,
+                    name: currentUser.name,
+                    business: currentUser.businessName,
+                    phone: currentUser.phone,
+                    tradeLicense: currentUser.tradeLicense,
+                    amount: val
+                });
+            }
+
+            document.getElementById('my-blind-bid-status').innerHTML = `הצעתך החסויה: <strong class="text-emerald-400">${formatILS(val)}</strong>`;
+            document.getElementById('blind-bids-count').textContent = auction.blindBids.length;
+            playTone('bid');
+            syncStateToCloud();
+            showToast(`הצעת פתיחה חסויה על סך ${formatILS(val)} נקלטה בהצלחה!`, 'success');
+        };
+
+        window.simulateRivalBlindBid = () => {
+            const rivals = approvedDealers.filter(d => d.id !== currentUser.id && d.status === 'ACTIVE');
+            const rival = rivals[Math.floor(Math.random() * rivals.length)];
+            const offset = (Math.floor(Math.random() * 6) - 2) * 2000;
+            const amount = auction.hiddenReserveFloor + offset;
+
+            const existing = auction.blindBids.find(b => b.dealerId === rival.id);
+            if (existing) {
+                existing.amount = Math.max(existing.amount, amount);
+            } else {
+                auction.blindBids.push({
+                    dealerId: rival.id,
+                    name: rival.name,
+                    business: rival.businessName,
+                    phone: rival.phone,
+                    tradeLicense: rival.tradeLicense,
+                    amount: amount
+                });
+            }
+            document.getElementById('blind-bids-count').textContent = auction.blindBids.length;
+            playTone('tick');
+            syncStateToCloud();
+            showToast(`סוחר מתחרה הזין הצעת פתיחה חסויה (סה״כ ${auction.blindBids.length} הצעות מוקדמות)`, 'info');
+        };
+
+        window.jumpToEndOfPreBid = () => {
+            if (auction.phase !== 'PREBID') {
+                resetAuctionDemo();
+            }
+            auction.preBidSecondsLeft = 5;
+            updateTimersDisplay();
+            syncStateToCloud();
+            showToast('קפצנו ל-5 שניות לפני פתיחת הזירה החיה!', 'info');
+        };
+
+        function startLiveAuctionFromPreBids() {
+            auction.phase = 'LIVE';
+            auction.liveStep = 1;
+            auction.liveSecondsLeft = LIVE_STAGES[1].duration;
+            lastWholeSecondPlayed = -1;
+
+            const sortedBlind = [...auction.blindBids].sort((a, b) => b.amount - a.amount);
+            const highestBlind = sortedBlind[0];
+
+            if (highestBlind && highestBlind.amount >= auction.hiddenReserveFloor) {
+                auction.openedByReserve = false;
+                auction.liveBidsCountAfterOpen = 1;
+                auction.currentPrice = highestBlind.amount;
+                auction.leaderId = highestBlind.dealerId;
+                auction.leaderLabel = `סוחר #${highestBlind.dealerId}`;
+                auction.liveHistory.unshift({
+                    dealerId: highestBlind.dealerId,
+                    amount: highestBlind.amount,
+                    note: 'הצעה פותחת (טרום-מכרז)',
+                    time: getNowTime()
+                });
+                showToast(`🔥 הזירה נפתחה! ההצעה הפותחת הגבוהה: ${formatILS(auction.currentPrice)} (סוחר #${highestBlind.dealerId})`, 'success');
+            } else {
+                auction.openedByReserve = true;
+                auction.liveBidsCountAfterOpen = 0;
+                auction.currentPrice = auction.hiddenReserveFloor;
+                auction.leaderId = 'SYSTEM_RESERVE';
+                auction.leaderLabel = 'הצעת פתיחה ראשונית';
+                auction.liveHistory.unshift({
+                    dealerId: 'פתיחה',
+                    amount: auction.hiddenReserveFloor,
+                    note: 'מחיר פתיחת זירה',
+                    time: getNowTime()
+                });
+                showToast(`🔥 הזירה החיה נפתחה במחיר ${formatILS(auction.currentPrice)}!`, 'info');
+            }
+
+            playTone('stage');
+            syncStateToCloud();
+            renderAuctionPhaseUI();
+            renderLiveFeed();
+        }
+
+        function getCurrentIncrement() {
+            return LIVE_STAGES[auction.liveStep].increment;
+        }
+
+        function getCurrentResetSeconds() {
+            return LIVE_STAGES[auction.liveStep].duration;
+        }
+
+        window.placeLiveBid = () => {
+            if (auction.phase !== 'LIVE') return;
+            if (currentUser.status === 'BANNED') {
+                showToast('חשבונך חסום לצמיתות עקב הפרת תקנון.', 'error');
+                return;
+            }
+            if (auction.leaderId === currentUser.id) {
+                showToast('אתה כבר המוביל הנוכחי במכרז!', 'warning');
+                return;
+            }
+
+            const inc = getCurrentIncrement();
+            auction.currentPrice += inc;
+            auction.leaderId = currentUser.id;
+            auction.leaderLabel = `סוחר #${currentUser.id} (אתה)`;
+            auction.liveSecondsLeft = getCurrentResetSeconds();
+            auction.liveBidsCountAfterOpen++;
+            lastWholeSecondPlayed = -1;
+
+            auction.liveHistory.unshift({
+                dealerId: currentUser.id,
+                amount: auction.currentPrice,
+                note: `+${formatILS(inc)}`,
+                time: getNowTime()
+            });
+
+            playTone('bid');
+            syncStateToCloud();
+            renderAuctionPhaseUI();
+            renderLiveFeed();
+        };
+
+        window.simulateRivalLiveBid = () => {
+            if (auction.phase !== 'LIVE') return;
+            const rivals = approvedDealers.filter(d => d.id !== currentUser.id && d.id !== auction.leaderId && d.status === 'ACTIVE');
+            const rival = rivals[Math.floor(Math.random() * rivals.length)];
+            const inc = getCurrentIncrement();
+
+            auction.currentPrice += inc;
+            auction.leaderId = rival.id;
+            auction.leaderLabel = `סוחר #${rival.id}`;
+            auction.liveSecondsLeft = getCurrentResetSeconds();
+            auction.liveBidsCountAfterOpen++;
+            lastWholeSecondPlayed = -1;
+
+            auction.liveHistory.unshift({
+                dealerId: rival.id,
+                amount: auction.currentPrice,
+                note: `+${formatILS(inc)}`,
+                time: getNowTime()
+            });
+
+            playTone('bid');
+            syncStateToCloud();
+            showToast(`⚡ סוחר #${rival.id} הקפיץ ל-${formatILS(auction.currentPrice)}!`, 'warning');
+            renderAuctionPhaseUI();
+            renderLiveFeed();
+        };
+
+        let lastFrameTime = performance.now();
+        setInterval(() => {
+            const now = performance.now();
+            const dt = ((now - lastFrameTime) / 1000) * simSpeed;
+            lastFrameTime = now;
+
+            if (auction.phase === 'PREBID') {
+                const prevWhole = Math.ceil(auction.preBidSecondsLeft);
+                auction.preBidSecondsLeft = Math.max(0, auction.preBidSecondsLeft - dt);
+                const currWhole = Math.ceil(auction.preBidSecondsLeft);
+                if (currWhole !== prevWhole && currWhole <= 5 && currWhole > 0) {
+                    playTone('tick');
+                }
+                updateTimersDisplay();
+                if (auction.preBidSecondsLeft <= 0) {
+                    startLiveAuctionFromPreBids();
+                }
+            } else if (auction.phase === 'LIVE') {
+                auction.liveSecondsLeft = Math.max(0, auction.liveSecondsLeft - dt);
+                const wholeSec = Math.ceil(auction.liveSecondsLeft);
+
+                if (auction.liveStep === 6 && wholeSec <= 10 && wholeSec > 0 && wholeSec !== lastWholeSecondPlayed) {
+                    lastWholeSecondPlayed = wholeSec;
+                    playTone('tick');
+                }
+                updateTimersDisplay();
+
+                if (auction.liveSecondsLeft <= 0) {
+                    if (auction.liveStep < 6) {
+                        const prevInc = LIVE_STAGES[auction.liveStep].increment;
+                        auction.liveStep++;
+                        const newInc = LIVE_STAGES[auction.liveStep].increment;
+                        auction.liveSecondsLeft = getCurrentResetSeconds();
+                        lastWholeSecondPlayed = -1;
+
+                        if (newInc < prevInc) {
+                            playTone('drop');
+                            triggerBigIncrementDropAlert(newInc);
+                        } else {
+                            playTone('stage');
+                        }
+                        syncStateToCloud();
+                        renderAuctionPhaseUI();
+                    } else {
+                        concludeAuction();
+                    }
+                }
+            }
+        }, 50);
+
+        function concludeAuction() {
+            if (auction.openedByReserve && auction.liveBidsCountAfterOpen === 0) {
+                auction.phase = 'CANCELLED';
+                syncStateToCloud();
+                showToast('🛑 המכרז בוטל אוטומטית — מחיר הרף התחתון לא הושג.', 'error');
+                renderAuctionPhaseUI();
+                return;
+            }
+
+            auction.phase = 'WON';
+            auction.dealStage = 'AWAITING_DEPOSIT';
+            buildWaterfallRanking();
+            playTone('win');
+            syncStateToCloud();
+            showToast(`🏆 המכרז הסתיים! הזוכה: סוחר #${auction.leaderId} במחיר ${formatILS(auction.currentPrice)}`, 'success');
+            renderAuctionPhaseUI();
+            if (!document.getElementById('admin-dashboard').classList.contains('hidden')) {
+                renderAdminLists();
+            }
+        }
+
+        function buildWaterfallRanking() {
+            const bestByDealer = {};
+            auction.liveHistory.forEach(item => {
+                if (item.dealerId && item.dealerId !== 'פתיחה') {
+                    if (!bestByDealer[item.dealerId] || item.amount > bestByDealer[item.dealerId]) {
+                        bestByDealer[item.dealerId] = item.amount;
+                    }
+                }
+            });
+            auction.blindBids.forEach(b => {
+                if (!bestByDealer[b.dealerId] || b.amount > bestByDealer[b.dealerId]) {
+                    bestByDealer[b.dealerId] = b.amount;
+                }
+            });
+
+            const sortedIds = Object.keys(bestByDealer).sort((a, b) => bestByDealer[b] - bestByDealer[a]);
+            auction.waterfallQueue = sortedIds.slice(0, 3).map((id, index) => {
+                const dealerObj = approvedDealers.find(d => d.id === id) || {
+                    id,
+                    name: 'סוחר מאושר',
+                    businessName: 'סוכנות רכב',
+                    phone: '050-5550000',
+                    tradeLicense: '70000'
+                };
+                return {
+                    rank: index + 1,
+                    dealerId: id,
+                    name: dealerObj.name,
+                    businessName: dealerObj.businessName,
+                    phone: dealerObj.phone,
+                    tradeLicense: dealerObj.tradeLicense,
+                    amount: bestByDealer[id],
+                    status: index === 0 ? 'ACTIVE_WINNER' : 'STANDBY'
+                };
+            });
+            auction.activeWinnerIndex = 0;
+        }
+
+        function renderAuctionPhaseUI() {
+            const preUi = document.getElementById('phase-prebid-ui');
+            const liveUi = document.getElementById('phase-live-ui');
+            const endUi = document.getElementById('phase-ended-ui');
+            const statusPill = document.getElementById('auction-status-pill');
+
+            preUi.classList.add('hidden');
+            liveUi.classList.add('hidden');
+            endUi.classList.add('hidden');
+
+            if (auction.phase === 'PREBID') {
+                preUi.classList.remove('hidden');
+                statusPill.textContent = '⏳ שלב הצעות פתיחה עיוורות (10 דק׳)';
+                statusPill.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-sky-500/20 text-sky-300 border border-sky-500/40';
+            } else if (auction.phase === 'LIVE') {
+                liveUi.classList.remove('hidden');
+                statusPill.textContent = '🔴 מכירה פומבית חיה כעת';
+                statusPill.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 animate-pulse';
+
+                document.getElementById('live-current-price').textContent = formatILS(auction.currentPrice);
+                document.getElementById('live-leader-badge').textContent = auction.leaderLabel;
+
+                const inc = getCurrentIncrement();
+                const nextBid = auction.currentPrice + inc;
+                document.getElementById('next-bid-btn-amount').textContent = `הצע ${formatILS(nextBid)} (+${inc.toLocaleString()})`;
+
+                const stageCfg = LIVE_STAGES[auction.liveStep];
+                const timerCard = document.getElementById('live-timer-card');
+                const timerLabel = document.getElementById('live-timer-label');
+                const timerEl = document.getElementById('live-timer');
+                const finalAlert = document.getElementById('final-10s-alert');
+
+                timerLabel.textContent = stageCfg.label;
+                if (auction.liveStep === 6) {
+                    timerCard.classList.add('border-red-500', 'bg-red-950/45', 'urgent-pulse');
+                    timerLabel.classList.remove('text-gold-400');
+                    timerLabel.classList.add('text-red-400');
+                    timerEl.classList.remove('text-white');
+                    timerEl.classList.add('text-red-400');
+                    finalAlert.classList.remove('hidden');
+                } else if (auction.liveStep === 5) {
+                    timerCard.classList.remove('border-red-500', 'bg-red-950/45', 'urgent-pulse');
+                    timerLabel.classList.remove('text-red-400');
+                    timerLabel.classList.add('text-gold-400');
+                    timerEl.classList.remove('text-red-400');
+                    timerEl.classList.add('text-gold-400');
+                    finalAlert.classList.add('hidden');
+                } else {
+                    timerCard.classList.remove('border-red-500', 'bg-red-950/45', 'urgent-pulse');
+                    timerLabel.classList.remove('text-red-400');
+                    timerLabel.classList.add('text-gold-400');
+                    timerEl.classList.remove('text-red-400', 'text-gold-400');
+                    timerEl.classList.add('text-white');
+                    finalAlert.classList.add('hidden');
+                }
+            } else if (auction.phase === 'CANCELLED') {
+                endUi.classList.remove('hidden');
+                statusPill.textContent = '🛑 המכרז בוטל';
+                statusPill.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-red-500/20 text-red-300 border border-red-500/40';
+                endUi.innerHTML = `
+                    <div class="text-center space-y-2 py-4">
+                        <div class="text-3xl">🛑</div>
+                        <h3 class="text-xl sm:text-2xl font-black text-red-400">המכרז בוטל אוטומטית — מחיר הרף לא הושג</h3>
+                        <p class="text-xs sm:text-sm text-slate-300">לא הוגשו הצעות מעל מחיר הרף שנקבע מראש עד תום הספירה לאחור.</p>
+                    </div>
+                `;
+            } else if (auction.phase === 'WON') {
+                endUi.classList.remove('hidden');
+                statusPill.textContent = '🏆 המכרז נסגר בהצלחה';
+                statusPill.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-gold-400/20 text-gold-400 border border-gold-400/40';
+
+                const activeWin = auction.waterfallQueue[auction.activeWinnerIndex];
+                const winId = activeWin ? activeWin.dealerId : auction.leaderId;
+                const winAmount = activeWin ? activeWin.amount : auction.currentPrice;
+                const deposit10 = Math.round(winAmount * 0.10);
+                const balance90 = winAmount - deposit10;
+                const isMeWinner = winId === currentUser.id;
+
+                endUi.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+                            <div>
+                                <span class="text-xs font-extrabold text-emerald-400">הזירה נסגרה • הזוכה במכרז:</span>
+                                <h3 class="text-2xl sm:text-3xl font-black text-white mt-0.5">
+                                    סוחר <span class="text-gold-400">#${winId}</span> ${isMeWinner ? '(ברכות! אתה הזוכה)' : ''}
+                                </h3>
+                            </div>
+                            <div class="text-right sm:text-left">
+                                <div class="text-xs text-slate-400">מחיר זכייה סופי:</div>
+                                <div class="font-display font-black text-3xl text-emerald-400 tabular-nums">${formatILS(winAmount)}</div>
+                            </div>
+                        </div>
+                        ${isMeWinner ? `
+                        <div class="bg-emerald-950/40 border border-emerald-500/40 rounded-2xl p-4 sm:p-5 space-y-2.5 text-xs sm:text-sm">
+                            <div class="font-black text-emerald-300 text-base">📋 הנחיות תשלום והעברת בעלות מחייבות לזוכה:</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                                <div class="bg-obsidian-950 p-3 rounded-xl border border-slate-800">
+                                    <span class="text-slate-400 text-xs">1. מקדמה חלוטה לתשלום היום (10%):</span>
+                                    <div class="text-lg font-black text-gold-400">${formatILS(deposit10)}</div>
+                                </div>
+                                <div class="bg-obsidian-950 p-3 rounded-xl border border-slate-800">
+                                    <span class="text-slate-400 text-xs">2. יתרה להשלמה תוך 2 ימי עסקים (90%):</span>
+                                    <div class="text-lg font-black text-white">${formatILS(balance90)}</div>
+                                </div>
+                            </div>
+                            <p class="text-slate-200 pt-1">
+                                • העברת הבעלות תתבצע מיד לאחר השלמת מלוא התשלום <strong>אך ורק על שם תו הסחר הרשום שלך (#${currentUser.tradeLicense})</strong>.<br>
+                                • כתובת איסוף מדויקת תימסר מיד עם קליטת המקדמה. איסוף הרכב באחריותך תוך 2 ימי עסקים.
+                            </p>
+                        </div>
+                        ` : `
+                        <div class="bg-obsidian-950/80 border border-slate-800 rounded-2xl p-4 text-xs text-slate-300">
+                            פרטי הזוכה הועברו למנהל הזירה להסדרת מקדמת 10% והעברת בעלות על תו הסחר הרשום. במידה והזוכה לא יממש את העסקה, הזכייה תעבור אוטומטית למציע הבא בתור.
+                        </div>
+                        `}
+                    </div>
+                `;
+            }
+            updateTimersDisplay();
+        }
+
+        function updateTimersDisplay() {
+            if (auction.phase === 'PREBID') {
+                const totalSec = Math.ceil(auction.preBidSecondsLeft);
+                const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
+                const s = String(totalSec % 60).padStart(2, '0');
+                document.getElementById('prebid-timer').textContent = `${m}:${s}`;
+            } else if (auction.phase === 'LIVE') {
+                const timerEl = document.getElementById('live-timer');
+                const stageCfg = LIVE_STAGES[auction.liveStep];
+                if (stageCfg.centiseconds) {
+                    const clamped = Math.max(0, auction.liveSecondsLeft);
+                    const secs = Math.floor(clamped);
+                    const centis = Math.floor((clamped - secs) * 100);
+                    timerEl.textContent = `${String(secs).padStart(2, '0')}.${String(centis).padStart(2, '0')}`;
+                } else {
+                    timerEl.textContent = String(Math.ceil(auction.liveSecondsLeft)).padStart(2, '0');
+                }
+            }
+        }
+
+        function renderLiveFeed() {
+            const feed = document.getElementById('live-bids-feed');
+            if (auction.liveHistory.length === 0) {
+                feed.innerHTML = `<div class="text-xs text-slate-500 text-center py-6">הזירה ממתינה לסיום שלב ההצעות העיוורות...</div>`;
+                return;
+            }
+            feed.innerHTML = auction.liveHistory.map((item, i) => `
+                <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl ${i === 0 ? 'bg-gold-400/15 border border-gold-400/40' : 'bg-obsidian-950/80 border border-slate-800/80'} text-xs">
+                    <div class="flex items-center gap-2">
+                        <span class="font-black ${i === 0 ? 'text-gold-400' : 'text-slate-200'}">
+                            ${item.dealerId === 'פתיחה' ? 'פתיחת זירה' : `סוחר #${item.dealerId}`}
+                        </span>
+                        <span class="text-[11px] text-emerald-400 font-semibold">${item.note}</span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="font-display font-black text-sm text-white tabular-nums">${formatILS(item.amount)}</span>
+                        <span class="text-[10px] text-slate-500 font-mono">${item.time}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.setSpeed = (s) => {
+            simSpeed = s;
+            [1, 5, 15].forEach(val => {
+                const btn = document.getElementById(`spd-${val}`);
+                if (val === s) {
+                    btn.className = 'spd-btn px-2 py-0.5 rounded bg-gold-400 text-obsidian-950 font-bold';
+                } else {
+                    btn.className = 'spd-btn px-2 py-0.5 rounded text-slate-300 hover:text-white';
+                }
+            });
+            showToast(`מהירות שעון הוגדרה ל-${s}x`, 'info');
+        };
+
+        window.resetAuctionDemo = () => {
+            auction.phase = 'PREBID';
+            auction.preBidSecondsLeft = 600;
+            auction.blindBids = [
+                { dealerId: '7104', name: 'אורן לוי', business: 'לוי טרייד בע״מ', phone: '052-9988776', tradeLicense: '66210', amount: 280000 }
+            ];
+            auction.openedByReserve = false;
+            auction.liveBidsCountAfterOpen = 0;
+            auction.liveStep = 1;
+            auction.liveSecondsLeft = LIVE_STAGES[1].duration;
+            auction.currentPrice = auction.hiddenReserveFloor;
+            auction.leaderId = null;
+            auction.leaderLabel = 'הצעת פתיחה ראשונית';
+            auction.liveHistory = [];
+            auction.waterfallQueue = [];
+            lastWholeSecondPlayed = -1;
+            document.getElementById('my-blind-bid-status').textContent = 'טרם הוגשה הצעה';
+            document.getElementById('blind-bids-count').textContent = '1';
+            document.getElementById('blind-bid-input').value = '';
+            syncStateToCloud();
+            renderAuctionPhaseUI();
+            renderLiveFeed();
+            showToast('המכרז אופס לשלב 10 הדקות של ההצעות העיוורות', 'info');
+        };
+
+        window.toggleRegTrack = () => {
+            const track = document.querySelector('input[name="regTrack"]:checked').value;
+            const kycBox = document.getElementById('dealer-kyc-fields');
+            const pilotNote = document.getElementById('pilot-track-note');
+            if (track === 'PILOT') {
+                kycBox.classList.add('hidden');
+                pilotNote.classList.remove('hidden');
+            } else {
+                kycBox.classList.remove('hidden');
+                pilotNote.classList.add('hidden');
+            }
+        };
+
+        window.updateEntityRequirements = () => {
+            const type = document.getElementById('reg-entity-type').value;
+            const idLabel = document.getElementById('reg-id-label');
+            const docLabel = document.getElementById('reg-secondary-doc-label');
+            if (type === 'LTD') {
+                idLabel.textContent = 'מספר ח.פ (חברה בע״מ) *';
+                docLabel.textContent = '2. תעודת התאגדות מרשם החברות *';
+            } else {
+                idLabel.textContent = 'מספר ת.ז / עוסק מורשה *';
+                docLabel.textContent = '2. צילום תעודת זהות (כולל ספח) *';
+            }
+        };
+
+        window.handleRegistrationSubmit = (e) => {
+            e.preventDefault();
+            const track = document.querySelector('input[name="regTrack"]:checked').value;
+            const name = document.getElementById('reg-fullname').value.trim();
+            const phone = document.getElementById('reg-phone').value.trim();
+
+            if (track === 'DEALER') {
+                const entitySelect = document.getElementById('reg-entity-type');
+                const entityType = entitySelect.value === 'LTD' ? 'חברה בע״מ' : 'עוסק מורשה';
+                const businessName = document.getElementById('reg-business-name').value.trim() || 'סוכנות רכב';
+                const taxId = document.getElementById('reg-tax-id').value.trim() || '515000000';
+                const tradeLicense = document.getElementById('reg-trade-license').value.trim();
+                if (!tradeLicense) {
+                    showToast('חובה להזין מספר תו סחר בתוקף', 'warning');
+                    return;
+                }
+                pendingDealers.unshift({
+                    id: 'req-' + Date.now(),
+                    track: 'DEALER',
+                    name,
+                    phone,
+                    entityType,
+                    businessName,
+                    taxId,
+                    tradeLicense,
+                    docsSummary: `תו סחר #${tradeLicense} + ${entitySelect.value === 'LTD' ? 'תעודת התאגדות' : 'ת.ז וספח'}`
+                });
+            } else {
+                pendingDealers.unshift({
+                    id: 'req-' + Date.now(),
+                    track: 'PILOT',
+                    name,
+                    phone,
+                    entityType: 'חשבון פיילוט / בדיקה',
+                    businessName: 'בדיקת מערכת',
+                    taxId: '—',
+                    tradeLicense: 'PILOT-' + Math.floor(10 + Math.random() * 89),
+                    docsSummary: 'ללא תו סחר (חשבון בדיקת חברים)'
+                });
+            }
+
+            e.target.reset();
+            toggleRegTrack();
+            syncStateToCloud();
+            showToast('הבקשה נשלחה! עבור לניהול (Admin) כדי לאשר ולהנפיק מספר סוחר קבוע.', 'success');
+            switchView('pending');
+        };
+
+        window.sendLoginOtp = () => {
+            const phone = document.getElementById('login-phone-input').value.trim();
+            if (!phone) {
+                showToast('נא להזין מספר טלפון נייד', 'warning');
+                return;
+            }
+            document.getElementById('otp-step-1').classList.add('hidden');
+            document.getElementById('otp-step-2').classList.remove('hidden');
+            playTone('tick');
+            showToast(`קוד אימות נשלח ב-SMS למספר ${phone}`, 'info');
+        };
+
+        window.verifyLoginOtp = () => {
+            const code = document.getElementById('login-otp-code').value.trim();
+            if (code !== '1234') {
+                showToast('קוד שגוי. קוד ההדגמה הוא 1234', 'error');
+                return;
+            }
+            document.getElementById('otp-step-2').classList.add('hidden');
+            document.getElementById('otp-step-1').classList.remove('hidden');
+            playTone('bid');
+            showToast('אימות SMS הושלם! ברוך הבא לזירת BiDealer', 'success');
+            switchView('arena');
+        };
+
+        window.unlockAdmin = () => {
+            const phone = document.getElementById('admin-phone-input').value.replace(/[^0-9]/g, '');
+            const pin = document.getElementById('admin-pin-input').value.trim();
+            if (phone !== '0527722277' || pin !== '1234') {
+                showToast('גישה נדחתה! אימות מנהל ראשי נכשל.', 'error');
+                return;
+            }
+            document.getElementById('admin-lock-screen').classList.add('hidden');
+            document.getElementById('admin-dashboard').classList.remove('hidden');
+            document.getElementById('admin-lock-badge').classList.replace('bg-gold-400', 'bg-emerald-400');
+            renderAdminLists();
+            showToast('אומתת כמנהל ראשי (איתי פוזיצקי)', 'success');
+        };
+
+        window.lockAdmin = () => {
+            document.getElementById('admin-dashboard').classList.add('hidden');
+            document.getElementById('admin-lock-screen').classList.remove('hidden');
+            document.getElementById('admin-lock-badge').classList.replace('bg-emerald-400', 'bg-gold-400');
+        };
+
+        function renderAdminLists() {
+            document.getElementById('pending-count-badge').textContent = pendingDealers.length;
+            const pendingEl = document.getElementById('pending-dealers-list');
+            if (pendingDealers.length === 0) {
+                pendingEl.innerHTML = `<div class="text-xs text-slate-500 text-center py-4">אין בקשות ממתינות לאישור כרגע.</div>`;
+            } else {
+                pendingEl.innerHTML = pendingDealers.map(p => `
+                    <div class="bg-obsidian-950 border ${p.track === 'PILOT' ? 'border-sky-500/40' : 'border-slate-800'} rounded-2xl p-3.5 space-y-2.5 text-xs">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-extrabold ${p.track === 'PILOT' ? 'bg-sky-500/20 text-sky-300' : 'bg-gold-400/20 text-gold-400'}">
+                                    ${p.entityType}
+                                </span>
+                                <div class="font-black text-white text-sm mt-1">${p.name} • ${p.businessName}</div>
+                                <div class="text-slate-400 mt-0.5">נייד: ${p.phone} | מסמכים: ${p.docsSummary}</div>
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="approvePendingDealer('${p.id}')" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 rounded-xl transition">
+                                ✓ אשר והנפק מספר סוחר קבוע
+                            </button>
+                            <button onclick="rejectPendingDealer('${p.id}')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-red-900/60 text-slate-300 font-bold transition">
+                                דחה
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            const activeEl = document.getElementById('active-dealers-list');
+            activeEl.innerHTML = approvedDealers.map(d => {
+                const penalty10 = Math.round((d.cancelledBid || 0) * 0.10);
+                return `
+                    <div class="bg-obsidian-950 border ${d.status === 'BANNED' ? 'border-red-500/40' : 'border-slate-800'} rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-black text-gold-400">#${d.id}</span>
+                                <span class="font-bold text-white">${d.name}</span>
+                                ${d.isPilot ? `<span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-bold">פיילוט</span>` : ''}
+                                ${d.status === 'BANNED' ? `<span class="px-2 py-0.5 rounded bg-red-500/20 text-red-300 text-[10px] font-bold">מודח לצמיתות</span>` : `<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[10px] font-bold">פעיל</span>`}
+                            </div>
+                            <div class="text-slate-400 mt-0.5">${d.businessName} • תו סחר: ${d.tradeLicense} • ${d.phone}</div>
+                        </div>
+                        ${d.status === 'BANNED' ? `
+                            <button onclick="grantCommitteeLastChance('${d.id}')" class="px-3 py-1.5 rounded-xl bg-gold-400/20 hover:bg-gold-400/30 border border-gold-400/40 text-gold-400 font-extrabold transition">
+                                ⚖️ ועדה: אשר הזדמנות אחרונה (קנס ${formatILS(penalty10)})
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            renderAdminWaterfallPanel();
+        }
+
+        function renderAdminWaterfallPanel() {
+            const container = document.getElementById('admin-waterfall-content');
+            const badge = document.getElementById('admin-deal-stage-badge');
+
+            const queue = auction.waterfallQueue.length > 0 ? auction.waterfallQueue : [
+                { rank: 1, dealerId: '4829', name: 'דניאל כהן', businessName: 'כהן מוטורס בע״מ', phone: '050-1234567', tradeLicense: '77412', amount: 292000, status: 'ACTIVE_WINNER' },
+                { rank: 2, dealerId: '7104', name: 'אורן לוי', businessName: 'לוי טרייד בע״מ', phone: '052-9988776', tradeLicense: '66210', amount: 290000, status: 'STANDBY' },
+                { rank: 3, dealerId: '3319', name: 'מאור חדד', businessName: 'חדד רכבים', phone: '053-6655443', tradeLicense: '54901', amount: 288000, status: 'STANDBY' }
+            ];
+
+            const activeWinner = queue[auction.activeWinnerIndex];
+            if (!activeWinner) {
+                badge.textContent = 'אין זוכים זמינים במפל';
+                container.innerHTML = `<div class="text-xs text-red-300">כל המציעים במפל נפסלו. ניתן לפתוח מכרז חדש.</div>`;
+                return;
+            }
+
+            const stageLabels = {
+                AWAITING_DEPOSIT: '⏳ ממתין למקדמת 10% היום',
+                DEPOSIT_PAID: '✅ התקבלה מקדמה 10% — ממתין ליתרה (2 ימי עסקים)',
+                COMPLETED: '🏆 העסקה הושלמה והבעלות הועברה לתו הסחר'
+            };
+            badge.textContent = stageLabels[auction.dealStage];
+
+            const deposit10 = Math.round(activeWinner.amount * 0.10);
+            const balance90 = activeWinner.amount - deposit10;
+            const waText = encodeURIComponent(
+                `שלום ${activeWinner.name} (סוחר #${activeWinner.dealerId}), ברכות על הזכייה ב-BiDealer | בידילר ברכב ${vehicleData.title} במחיר ${formatILS(activeWinner.amount)}.\n` +
+                `1. יש להעביר היום מקדמת 10% ע״ס ${formatILS(deposit10)}.\n` +
+                `2. יתרת 90% (${formatILS(balance90)}) תוך 2 ימי עסקים.\n` +
+                `3. העברת בעלות תתבצע אך ורק על שם תו סחר #${activeWinner.tradeLicense}.`
+            );
+
+            container.innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                    <div class="lg:col-span-7 bg-obsidian-950 border border-emerald-500/35 rounded-2xl p-4 space-y-3 text-xs sm:text-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-black text-emerald-400">זוכה פעיל (מקום #${activeWinner.rank}): ${activeWinner.name} (#${activeWinner.dealerId})</span>
+                            <span class="font-display font-black text-lg text-white">${formatILS(activeWinner.amount)}</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-300 bg-obsidian-900 p-3 rounded-xl">
+                            <div>עסק: <strong class="text-white">${activeWinner.businessName}</strong></div>
+                            <div>נייד: <strong class="text-white" dir="ltr">${activeWinner.phone}</strong></div>
+                            <div>תו סחר להעברה: <strong class="text-gold-400">#${activeWinner.tradeLicense}</strong></div>
+                            <div>מקדמה 10% היום: <strong class="text-emerald-400">${formatILS(deposit10)}</strong></div>
+                        </div>
+                        <div class="bg-gold-400/10 border border-gold-400/30 rounded-xl p-2.5 text-xs text-gold-200">
+                            📍 <strong>כתובת איסוף מדויקת (למסירה לזוכה לאחר תשלום):</strong> ${vehicleData.exactLocation}
+                        </div>
+                        <div class="flex flex-wrap gap-2 pt-1">
+                            <a href="https://wa.me/972${activeWinner.phone.replace(/[^0-9]/g, '').replace(/^0/, '')}?text=${waText}" target="_blank" rel="noopener noreferrer"
+                               class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">
+                                📲 שלח דרישת תשלום בוואטסאפ
+                            </a>
+                            <button onclick="setDealStage('DEPOSIT_PAID')" class="px-3 py-2 rounded-xl bg-sky-600/25 hover:bg-sky-600/40 border border-sky-500/40 text-sky-300 font-bold text-xs transition">
+                                ✓ התקבלה מקדמה 10%
+                            </button>
+                            <button onclick="setDealStage('COMPLETED')" class="px-3 py-2 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/40 text-emerald-300 font-bold text-xs transition">
+                                ✓ הושלמה יתרה + העברת בעלות
+                            </button>
+                            <button onclick="forfeitWinnerAndCascade()" class="px-3 py-2 rounded-xl bg-red-600/25 hover:bg-red-600/40 border border-red-500/40 text-red-300 font-bold text-xs transition">
+                                🚫 אי-מימוש / ביטול (הדח והעבר לבא)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5 bg-obsidian-950 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+                        <div class="text-xs font-extrabold text-slate-300">תור מפל זוכים (מקומות 1 עד 3):</div>
+                        ${queue.map((item, idx) => `
+                            <div class="flex items-center justify-between p-2.5 rounded-xl text-xs border ${idx === auction.activeWinnerIndex ? 'bg-emerald-500/10 border-emerald-500/40 text-white' : idx < auction.activeWinnerIndex ? 'bg-red-950/30 border-red-500/30 text-slate-500 line-through' : 'bg-obsidian-900 border-slate-800 text-slate-300'}">
+                                <span><strong>#${item.rank}</strong> סוחר #${item.dealerId} (${item.name})</span>
+                                <span class="font-bold">${formatILS(item.amount)}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        window.setDealStage = (stage) => {
+            auction.dealStage = stage;
+            syncStateToCloud();
+            renderAdminWaterfallPanel();
+            showToast(stage === 'DEPOSIT_PAID' ? 'אושרה קבלת מקדמת 10%! נפתחו 2 ימי עסקים ליתרה.' : 'העסקה הושלמה והבעלות הועברה לתו הסחר!', 'success');
+        };
+
+        window.forfeitWinnerAndCascade = () => {
+            const queue = auction.waterfallQueue.length > 0 ? auction.waterfallQueue : [
+                { rank: 1, dealerId: '4829', name: 'דניאל כהן', businessName: 'כהן מוטורס בע״מ', phone: '050-1234567', tradeLicense: '77412', amount: 292000 },
+                { rank: 2, dealerId: '7104', name: 'אורן לוי', businessName: 'לוי טרייד בע״מ', phone: '052-9988776', tradeLicense: '66210', amount: 290000 },
+                { rank: 3, dealerId: '3319', name: 'מאור חדד', businessName: 'חדד רכבים', phone: '053-6655443', tradeLicense: '54901', amount: 288000 }
+            ];
+            if (auction.waterfallQueue.length === 0) auction.waterfallQueue = queue;
+
+            const defaulter = auction.waterfallQueue[auction.activeWinnerIndex];
+            if (!defaulter) return;
+
+            const dealerRec = approvedDealers.find(d => d.id === defaulter.dealerId);
+            if (dealerRec) {
+                dealerRec.status = 'BANNED';
+                dealerRec.cancelledBid = defaulter.amount;
+            }
+            if (defaulter.dealerId === currentUser.id) {
+                currentUser.status = 'BANNED';
+            }
+
+            auction.activeWinnerIndex++;
+            auction.dealStage = 'AWAITING_DEPOSIT';
+
+            if (auction.activeWinnerIndex < auction.waterfallQueue.length) {
+                const nextWinner = auction.waterfallQueue[auction.activeWinnerIndex];
+                showToast(`🚫 סוחר #${defaulter.dealerId} הודח לצמיתות! הזכייה עברה אוטומטית למקום #${nextWinner.rank} (סוחר #${nextWinner.dealerId})`, 'warning');
+            } else {
+                showToast(`🚫 סוחר #${defaulter.dealerId} הודח לצמיתות! אין מציעים נוספים במפל.`, 'error');
+            }
+
+            syncStateToCloud();
+            if (auction.phase === 'WON') renderAuctionPhaseUI();
+            renderAdminLists();
+        };
+
+        window.grantCommitteeLastChance = (dealerId) => {
+            const d = approvedDealers.find(x => x.id === dealerId);
+            if (!d) return;
+            const fine = Math.round((d.cancelledBid || 100000) * 0.10);
+            d.status = 'ACTIVE';
+            d.cancelledBid = 0;
+            if (d.id === currentUser.id) currentUser.status = 'ACTIVE';
+            syncStateToCloud();
+            renderAdminLists();
+            showToast(`⚖️ אושרה הזדמנות אחרונה לסוחר #${d.id} לאחר תשלום פיצוי מוסכם של 10% (${formatILS(fine)})`, 'success');
+        };
+
+        window.approvePendingDealer = (reqId) => {
+            const idx = pendingDealers.findIndex(p => p.id === reqId);
+            if (idx === -1) return;
+            const req = pendingDealers.splice(idx, 1)[0];
+            const randomId = String(Math.floor(1000 + Math.random() * 9000));
+
+            approvedDealers.unshift({
+                id: randomId,
+                name: req.name,
+                businessName: req.businessName,
+                phone: req.phone,
+                tradeLicense: req.tradeLicense,
+                isPilot: req.track === 'PILOT',
+                status: 'ACTIVE',
+                cancelledBid: 0
+            });
+
+            currentUser = {
+                id: randomId,
+                name: req.name,
+                businessName: req.businessName,
+                phone: req.phone,
+                tradeLicense: req.tradeLicense,
+                isPilot: req.track === 'PILOT',
+                status: 'ACTIVE'
+            };
+            document.getElementById('header-dealer-id').textContent = `#${randomId}${req.track === 'PILOT' ? ' (פיילוט)' : ''}`;
+
+            syncStateToCloud();
+            renderAdminLists();
+            showToast(`✓ אושר! הונפק מספר סוחר קבוע #${randomId}`, 'success');
+        };
+
+        window.rejectPendingDealer = (reqId) => {
+            pendingDealers = pendingDealers.filter(p => p.id !== reqId);
+            syncStateToCloud();
+            renderAdminLists();
+            showToast('הבקשה נדחתה והוסרה.', 'info');
+        };
+
+        window.deleteAllPilotUsers = () => {
+            const before = approvedDealers.length;
+            approvedDealers = approvedDealers.filter(d => !d.isPilot);
+            pendingDealers = pendingDealers.filter(p => p.track !== 'PILOT');
+            const removed = before - approvedDealers.length;
+            syncStateToCloud();
+            renderAdminLists();
+            showToast(`🧹 נוקו כל חשבונות הפיילוט מהמערכת (${removed} משתמשי בדיקה הוסרו).`, 'success');
+        };
+
+        window.publishNewAuction = (e) => {
+            e.preventDefault();
+            vehicleData.title = document.getElementById('new-car-title').value.trim();
+            vehicleData.plate = document.getElementById('new-car-plate').value.trim();
+            vehicleData.generalLocation = document.getElementById('new-general-loc').value.trim();
+            vehicleData.exactLocation = document.getElementById('new-exact-loc').value.trim();
+            vehicleData.notes = document.getElementById('new-car-notes').value.trim();
+            vehicleData.specs[3].value = document.getElementById('new-car-hand').value.trim();
+            vehicleData.specs[4].value = document.getElementById('new-car-km').value.trim();
+            vehicleData.specs[5].value = document.getElementById('new-car-test').value.trim();
+
+            auction.hiddenReserveFloor = Number(document.getElementById('new-car-reserve').value) || 285000;
+            renderVehicleDetails();
+            resetAuctionDemo();
+            switchView('arena');
+            showToast('🚀 המכרז החדש עלה לאוויר! 10 דקות של הצעות עיוורות החלו.', 'success');
+        };
+
+        window.openTermsModal = () => document.getElementById('terms-modal').classList.remove('hidden');
+        window.closeTermsModal = () => document.getElementById('terms-modal').classList.add('hidden');
+
+        window.openWhatsAppModal = () => {
+            const msg = `🔥 *מכרז חדש עלה לזירה ב-BiDealer | בידילר!*\n` +
+                        `🚗 *רכב:* ${vehicleData.title}\n` +
+                        `📍 *אזור:* ${vehicleData.generalLocation}\n` +
+                        `⏳ *שלב הצעות פתיחה עיוורות פתוח כעת (10 דקות)* — היכנסו להגיש הצעה ראשונית!\n` +
+                        `🔗 כניסה לזירה: https://bidealer.co.il`;
+            const box = document.getElementById('whatsapp-message-box');
+            box.value = msg;
+            document.getElementById('whatsapp-direct-link').href = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+            document.getElementById('whatsapp-modal').classList.remove('hidden');
+        };
+        window.closeWhatsAppModal = () => document.getElementById('whatsapp-modal').classList.add('hidden');
+        window.copyWhatsAppText = () => {
+            const box = document.getElementById('whatsapp-message-box');
+            box.select();
+            document.execCommand('copy');
+            showToast('הודעת הוואטסאפ הועתקה ללוח!', 'success');
+        };
+
+        function formatILS(num) {
+            return '₪' + Number(num).toLocaleString('he-IL');
+        }
+        function getNowTime() {
+            return new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+
+        generateHomeScreenAppIcon();
+        renderVehicleDetails();
+        updateLegalViewerUI();
+        renderAuctionPhaseUI();
+        renderLiveFeed();
+    </script>
+</body>
+</html>
