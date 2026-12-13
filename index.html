@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#090B10">
     <title>BiDealer | בידילר — זירת המכרזים הסגורה לסוחרים</title>
 
-    <!-- Dynamic Home Screen Icons & Manifest (Populated on load with crisp BiD square icon) -->
+    <!-- Dynamic Home Screen Icons & Manifest (Clean, Borderless, Centered BiD Square Icon) -->
     <link id="dynamic-apple-icon" rel="apple-touch-icon" href="">
     <link id="dynamic-favicon" rel="icon" type="image/png" href="">
     <link id="dynamic-manifest" rel="manifest" href="">
@@ -114,7 +114,7 @@
             <!-- Top Row: Pure Typographic Bilingual Logo + Add to Home Screen & Dealer Status -->
             <div class="flex flex-wrap items-center justify-between gap-2.5">
                 
-                <!-- Pure Typographic Bilingual Logo (NO Shield / NO Icon) -->
+                <!-- Pure Typographic Bilingual Logo -->
                 <div class="cursor-pointer select-none" onclick="switchView('arena')">
                     <div class="flex items-baseline gap-2.5 leading-none">
                         <span class="font-display font-black text-2xl sm:text-3xl tracking-tight" dir="ltr">
@@ -156,26 +156,26 @@
                     🔥 זירה
                 </button>
                 <button onclick="switchView('guest')" id="tab-guest" class="nav-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition text-center">
-                    🔒 תצוגת אורח לא רשום
+                    🔒 כניסת סוחרים
                 </button>
                 <button onclick="switchView('register')" id="tab-register" class="nav-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition text-center">
                     📝 הרשמת סוחר
                 </button>
                 <button onclick="switchView('pending')" id="tab-pending" class="nav-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition text-center">
-                    ⏳ ממתין לאישור
+                    ⏳ סטטוס בקשה
                 </button>
                 <button onclick="switchView('admin')" id="tab-admin" class="nav-tab col-span-2 sm:col-span-1 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition flex items-center justify-center gap-1.5">
-                    <span>⚙️ ניהול (Admin)</span>
+                    <span>⚙️ ניהול</span>
                     <span id="admin-lock-badge" class="w-2 h-2 rounded-full bg-gold-400"></span>
                 </button>
             </nav>
         </div>
 
-        <!-- Simulation & Testing Bar -->
-        <div class="bg-obsidian-950/95 border-t border-slate-800/80 px-3 sm:px-6 py-2">
+        <!-- Admin-Only Simulation & Testing Bar (Hidden for guests/dealers until Admin unlocked) -->
+        <div id="admin-sim-bar" class="hidden bg-obsidian-950/95 border-t border-slate-800/80 px-3 sm:px-6 py-2">
             <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs">
                 <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                    <span class="text-gold-400 font-bold">⚡ כלי בדיקה:</span>
+                    <span class="text-gold-400 font-bold">⚡ כלי בדיקה וניהול זירה:</span>
                     <div class="inline-flex rounded-lg bg-obsidian-900 p-0.5 border border-slate-800">
                         <button onclick="setSpeed(1)" id="spd-1" class="spd-btn px-2 py-0.5 rounded bg-gold-400 text-obsidian-950 font-bold">1x</button>
                         <button onclick="setSpeed(5)" id="spd-5" class="spd-btn px-2 py-0.5 rounded text-slate-300 hover:text-white">5x</button>
@@ -234,6 +234,23 @@
                 </div>
             </div>
 
+            <!-- ADMIN LIVE RESERVE LOWERING BAR (Visible ONLY when Admin is unlocked & no binding dealer bid yet) -->
+            <div id="admin-live-floor-bar" class="hidden bg-amber-950/40 border border-gold-400/50 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div>
+                    <div class="text-xs font-black text-gold-400">🛡️ בקרת מנהל: הורדת רף תחתון בזמן אמת (מאפסת את השלב הנוכחי מחדש)</div>
+                    <div class="text-xs text-slate-300 mt-0.5">
+                        רף תחתון נוכחי: <strong id="admin-current-floor-display" class="text-white">₪285,000</strong> • זמין בכל שלב כל עוד טרם ניתנה הצעה מחייבת מסוחר.
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 w-full sm:w-auto">
+                    <input type="number" id="admin-new-floor-input" step="500" placeholder="רף תחתון חדש (₪)"
+                        class="flex-1 sm:w-44 bg-obsidian-950 border border-gold-400/50 rounded-xl px-3.5 py-2 text-sm font-black text-gold-400 tabular-nums outline-none">
+                    <button onclick="adminLowerFloorPrice()" class="gold-gradient text-obsidian-950 font-black px-4 py-2 rounded-xl text-xs sm:text-sm whitespace-nowrap hover:brightness-110 transition">
+                        הורד רף ואפס שלב
+                    </button>
+                </div>
+            </div>
+
             <!-- ABOVE THE FOLD: PRIMARY AUCTION COMMAND BOX -->
             <div id="auction-command-box" class="obsidian-card rounded-3xl p-4 sm:p-6 lg:p-7 border-2 border-gold-400/40 relative overflow-hidden w-full">
                 <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(251,191,36,0.09),transparent_55%)] pointer-events-none"></div>
@@ -261,7 +278,7 @@
                         </div>
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs text-slate-400">
                             <span>🔒 מחיר הפתיחה אינו מפורסם מראש. ההצעה גלויה לך בלבד.</span>
-                            <button onclick="simulateRivalBlindBid()" class="text-gold-400 hover:text-gold-300 underline font-semibold text-right sm:text-left shrink-0">
+                            <button id="sim-rival-blind-btn" onclick="simulateRivalBlindBid()" class="hidden text-gold-400 hover:text-gold-300 underline font-semibold text-right sm:text-left shrink-0">
                                 + הדמה הצעה עיוורת של מתחרה
                             </button>
                         </div>
@@ -279,7 +296,7 @@
                     </div>
                 </div>
 
-                <!-- STAGE B: LIVE ASCENDING BIDDING (CLEAN BID BUTTON WITHOUT SUB-TEXT) -->
+                <!-- STAGE B: LIVE ASCENDING BIDDING -->
                 <div id="phase-live-ui" class="hidden relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center w-full">
                     <div id="live-timer-card" class="lg:col-span-4 bg-obsidian-950/95 border border-gold-400/40 rounded-2xl p-5 text-center transition-all w-full flex flex-col items-center justify-center">
                         <div id="live-timer-label" class="text-xs font-extrabold text-gold-400 uppercase tracking-wider mb-1">
@@ -313,7 +330,7 @@
                             </span>
                         </button>
                         <div class="flex items-center justify-between gap-2">
-                            <button onclick="simulateRivalLiveBid()" class="flex-1 py-2.5 px-3 rounded-xl bg-obsidian-850 hover:bg-obsidian-800 border border-slate-700 text-xs font-bold text-gold-400 transition">
+                            <button id="sim-rival-live-btn" onclick="simulateRivalLiveBid()" class="hidden flex-1 py-2.5 px-3 rounded-xl bg-obsidian-850 hover:bg-obsidian-800 border border-slate-700 text-xs font-bold text-gold-400 transition">
                                 🤖 הדמה מתחרה מקפיץ
                             </button>
                             <span class="text-[11px] text-slate-400">10% מקדמה היום לזוכה</span>
@@ -395,7 +412,7 @@
         </section>
 
         <!-- ================================================================ -->
-        <!-- VIEW 2: DEALER REGISTRATION (NO CREDIT CARD, KYC + PILOT MODE)   -->
+        <!-- VIEW 2: DEALER REGISTRATION (MANDATORY 2 FILES FOR DEALERS)      -->
         <!-- ================================================================ -->
         <section id="view-register" class="hidden max-w-3xl mx-auto">
             <div class="obsidian-card rounded-3xl p-5 sm:p-8 space-y-6">
@@ -405,7 +422,7 @@
                     </span>
                     <h2 class="text-2xl sm:text-3xl font-black text-white mt-2">הרשמת סוחר / חשבון פיילוט</h2>
                     <p class="text-xs sm:text-sm text-slate-400 mt-1">
-                        הגישה למערכת מותנית באישור פרטני של המפעיל (איתי פוזיצקי) והנפקת מספר זיהוי קבוע.
+                        הגישה למערכת מותנית באישור פרטני של המפעיל (איתי פוזיצקי), העלאת 2 מסמכים מחייבים והנפקת מספר זיהוי קבוע.
                     </p>
                 </div>
 
@@ -415,7 +432,7 @@
                             <input type="radio" name="regTrack" value="DEALER" checked onchange="toggleRegTrack()" class="peer sr-only">
                             <div class="p-4 rounded-2xl bg-obsidian-950 border-2 border-slate-800 peer-checked:border-gold-400 peer-checked:bg-gold-400/10 transition">
                                 <div class="font-black text-white text-sm">🏢 סוחר רכב מורשה (תו סחר)</div>
-                                <div class="text-xs text-slate-400 mt-1">עוסק מורשה או חברה בע"מ בעלי תו סחר בתוקף</div>
+                                <div class="text-xs text-slate-400 mt-1">חובה לצרף 2 קבצים: תו סחר + ת.ז / תעודת התאגדות</div>
                             </div>
                         </label>
                         <label class="cursor-pointer">
@@ -470,14 +487,17 @@
                             </div>
                         </div>
 
+                        <!-- חובת העלאת 2 קבצים כתנאי לשליחת פנייה של סוחר חדש -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
                             <div class="bg-obsidian-900 border border-dashed border-gold-400/40 rounded-xl p-3.5">
-                                <label class="block text-xs font-bold text-gold-400 mb-1">1. צילום תעודת תו סחר בתוקף *</label>
-                                <input type="file" id="reg-file-trade" accept="image/*,.pdf" class="w-full text-xs text-slate-300 file:ml-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-gold-400 file:text-obsidian-950 cursor-pointer">
+                                <label class="block text-xs font-bold text-gold-400 mb-1">1. צילום תעודת תו סחר בתוקף (חובה) *</label>
+                                <input type="file" id="reg-file-trade" required accept="image/*,.pdf" onchange="handleRegFileChange(this, 'trade')" class="w-full text-xs text-slate-300 file:ml-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-gold-400 file:text-obsidian-950 cursor-pointer">
+                                <div id="reg-file-trade-status" class="text-[11px] text-rose-400 font-semibold mt-1.5">טרם הועלה קובץ (1 מתוך 2 חובה)</div>
                             </div>
                             <div class="bg-obsidian-900 border border-dashed border-slate-600 rounded-xl p-3.5">
-                                <label id="reg-secondary-doc-label" class="block text-xs font-bold text-slate-200 mb-1">2. צילום תעודת זהות (כולל ספח) *</label>
-                                <input type="file" id="reg-file-secondary" accept="image/*,.pdf" class="w-full text-xs text-slate-300 file:ml-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slate-700 file:text-white cursor-pointer">
+                                <label id="reg-secondary-doc-label" class="block text-xs font-bold text-slate-200 mb-1">2. צילום תעודת זהות כולל ספח (חובה) *</label>
+                                <input type="file" id="reg-file-secondary" required accept="image/*,.pdf" onchange="handleRegFileChange(this, 'secondary')" class="w-full text-xs text-slate-300 file:ml-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slate-700 file:text-white cursor-pointer">
+                                <div id="reg-file-secondary-status" class="text-[11px] text-rose-400 font-semibold mt-1.5">טרם הועלה קובץ (2 מתוך 2 חובה)</div>
                             </div>
                         </div>
                     </div>
@@ -576,7 +596,7 @@
         </section>
 
         <!-- ================================================================ -->
-        <!-- VIEW 4: PENDING APPROVAL SCREEN                                  -->
+        <!-- VIEW 4: PENDING APPROVAL SCREEN (CLEAN FOR DEALERS)              -->
         <!-- ================================================================ -->
         <section id="view-pending" class="hidden max-w-xl mx-auto">
             <div class="obsidian-card rounded-3xl p-7 sm:p-10 text-center space-y-5 border border-gold-400/35">
@@ -585,15 +605,12 @@
                 </div>
                 <h2 class="text-2xl font-black text-white">הבקשה שלך נמצאת בבדיקת מנהל</h2>
                 <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                    פרטי העסק ותעודת תו הסחר שהעלית הועברו לאימות של <strong>איתי פוזיצקי</strong>. מיד עם האישור יישלח אליך SMS עם מספר הסוחר הקבוע שלך ותיפתח עבורך הזירה.
+                    פרטי העסק ושני המסמכים שהעלית הועברו לאימות של <strong>איתי פוזיצקי</strong>. מיד עם האישור יישלח אליך SMS עם מספר הסוחר הקבוע שלך ותיפתח עבורך הזירה.
                 </p>
                 <div class="bg-obsidian-950 border border-slate-800 rounded-2xl p-4 text-xs text-slate-400 space-y-1">
-                    <div>סטטוס נוכחי: <strong class="text-gold-400">ממתין לאימות תו סחר</strong></div>
+                    <div>סטטוס נוכחי: <strong class="text-gold-400">ממתין לאימות תו סחר ומסמכים</strong></div>
                     <div>זמן אישור ממוצע: עד 60 דקות בשעות הפעילות</div>
                 </div>
-                <button onclick="switchView('admin')" class="text-xs text-gold-400 underline font-bold">
-                    עבור למסך ניהול (Admin) כדי לאשר את הבקשה להדגמה ←
-                </button>
             </div>
         </section>
 
@@ -618,7 +635,7 @@
                             class="w-full bg-obsidian-950 border border-slate-700 rounded-xl px-4 py-3 text-sm font-bold text-white text-center outline-none">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-300 mb-1">קוד מאסטר אישי (הדגמה: 1234):</label>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">קוד מאסטר אישי:</label>
                         <input type="password" id="admin-pin-input" value="1234" maxlength="6"
                             class="w-full bg-obsidian-950 border border-gold-400/40 rounded-xl px-4 py-3 text-lg font-black text-gold-400 text-center tracking-widest outline-none">
                     </div>
@@ -652,7 +669,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
                         <h3 class="text-lg font-black text-emerald-400">🏆 תעודת זוכה, גביית 10% ומפל זוכים (1 ← 2 ← 3)</h3>
                         <span id="admin-deal-stage-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-gold-400/20 text-gold-400 border border-gold-400/40">
-                            ממתין לסיום המכרז / תצוגת דמו פעילה
+                            ממתין לסיום המכרז
                         </span>
                     </div>
                     <div id="admin-waterfall-content"></div>
@@ -736,7 +753,7 @@
                     <div class="lg:col-span-6 space-y-6">
                         <div class="obsidian-card rounded-3xl p-5 sm:p-6 space-y-3">
                             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                                <h3 class="text-lg font-black text-white">⏳ ממתינים לאישור כניסה</h3>
+                                <h3 class="text-lg font-black text-white">⏳ ממתינים לאישור כניסה (וצפייה במסמכים)</h3>
                                 <span id="pending-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-gold-400/20 text-gold-400">2</span>
                             </div>
                             <div id="pending-dealers-list" class="space-y-3"></div>
@@ -777,13 +794,13 @@
             </div>
 
             <div class="flex flex-col items-center gap-2 py-2">
-                <div class="w-20 h-20 rounded-[22px] bg-gradient-to-br from-[#141B2D] to-[#06080C] border-2 border-gold-400/70 shadow-xl shadow-gold-400/15 flex items-center justify-center">
-                    <span class="font-display font-black text-3xl tracking-tight" dir="ltr">
+                <div class="w-20 h-20 rounded-[22px] bg-gradient-to-br from-[#141B2D] to-[#06080C] shadow-xl flex items-center justify-center">
+                    <span class="font-display font-black text-4xl tracking-tight" dir="ltr">
                         <span style="color:#FFFFFF;">Bi</span><span style="color:#F59E0B; text-shadow: 0 0 12px rgba(245,158,11,0.65);">D</span>
                     </span>
                 </div>
                 <span class="text-xs font-bold text-white">BiDealer</span>
-                <span class="text-[11px] text-slate-400">כך ייראה האייקון בריבוע על מסך הבית בטלפון שלך</span>
+                <span class="text-[11px] text-slate-400">כך ייראה האייקון בריבוע נקי על מסך הבית בטלפון שלך</span>
             </div>
 
             <div id="native-install-wrapper" class="hidden">
@@ -808,6 +825,21 @@
             <button onclick="closePwaModal()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs">
                 הבנתי, סגור
             </button>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: ADMIN UPLOADED DEALER FILE VIEWER ==================== -->
+    <div id="admin-uploaded-doc-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-obsidian-900 border border-gold-400/45 rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+                <h3 id="admin-uploaded-doc-title" class="text-base sm:text-lg font-black text-gold-400">צפייה במסמך שהועלה</h3>
+                <button onclick="document.getElementById('admin-uploaded-doc-modal').classList.add('hidden')" class="text-slate-400 hover:text-white font-bold text-lg">✕</button>
+            </div>
+            <div id="admin-uploaded-doc-body" class="p-4 overflow-y-auto flex-1 bg-obsidian-950 flex items-center justify-center min-h-[280px]"></div>
+            <div class="p-3.5 border-t border-slate-800 flex items-center justify-between">
+                <a id="admin-uploaded-doc-dl" href="#" download="dealer-doc" class="text-xs font-extrabold text-gold-400 underline">הורד קובץ למכשיר</a>
+                <button onclick="document.getElementById('admin-uploaded-doc-modal').classList.add('hidden')" class="px-5 py-2 rounded-xl bg-slate-800 text-white font-bold text-xs">סגור</button>
+            </div>
         </div>
     </div>
 
@@ -842,16 +874,16 @@
                 <div class="space-y-2">
                     <h4 class="font-black text-gold-400 text-base">3. תנאי סף להרשמה, אימות זהות ואבטחת חשבון</h4>
                     <p><strong>3.1.</strong> הכניסה למערכת מותנית בבדיקה ואישור פרטני של המפעיל, אשר רשאי לסרב לאשר הרשמה או לבטל הרשאה בכל עת, לפי שיקול דעתו הבלעדי ומבלי לנמק את החלטתו.</p>
-                    <p><strong>3.2.</strong> לצורך פתיחת חשבון, מחויב המשתמש למסור פרטים מלאים ומדויקים ולהעלות מסמכי מקור ברורים ותקפים: <strong>עוסק מורשה:</strong> צילום תעודת תו סחר בתוקף + צילום תעודת זהות (כולל ספח) של בעל העסק. <strong>חברה בע"מ:</strong> צילום תעודת תו סחר בתוקף + תעודת התאגדות מרשם החברות ומספר ח.פ.</p>
+                    <p><strong>3.2.</strong> לצורך פתיחת חשבון, מחויב המשתמש למסור פרטים מלאים ומדויקים ולהעלות שני מסמכי מקור ברורים ותקפים כתנאי סף לשליחת הבקשה: <strong>עוסק מורשה:</strong> צילום תעודת תו סחר בתוקף + צילום תעודת זהות (כולל ספח) של בעל העסק. <strong>חברה בע"מ:</strong> צילום תעודת תו סחר בתוקף + תעודת התאגדות מרשם החברות ומספר ח.פ.</p>
                     <p><strong>3.3. מספר סוחר אישי ודיסקרטיות:</strong> עם אישורו, יוקצה למשתמש מספר זיהוי קבוע וייחודי במערכת. זהותו של המשתמש תישמר חסויה מפני יתר המשתתפים במהלך המכרז (אשר יראו את מספר הסוחר בלבד), אך תיחשף במלואה בפני המפעיל לצורך השלמת העסקה והעברת הבעלות.</p>
                     <p><strong>3.4. אישיות החשבון ואבטחה:</strong> הגישה לחשבון מתבצעת באמצעות אימות דו-שלבי (SMS OTP) לטלפון הנייד הרשום. החשבון הינו אישי ואינו ניתן להעברה. כל הצעה שתוגש מתוך חשבון המשתמש תחייב אותו באופן מלא ובלתי חוזר.</p>
                 </div>
 
                 <div class="space-y-2">
-                    <h4 class="font-black text-gold-400 text-base">4. מנגנון המכירה הפומבית, הצעות עיוורות ורף תחתון סודי</h4>
+                    <h4 class="font-black text-gold-400 text-base">4. מנגנון המכירה הפומבית, הצעות עיוורות, רף תחתון דינמי וביטול אוטומטי</h4>
                     <p><strong>4.1. שלב טרום-מכרז (10 דקות של הצעות פתיחה עיוורות):</strong> במהלך 10 הדקות שקודמות לפתיחת הזירה החיה, רשאים המשתמשים לעיין בתיעוד הרכב ולהגיש הצעות פתיחה ראשוניות חסויות. הצעת פתיחה שהוגשה הינה הצעה מחייבת לכל דבר ועניין.</p>
-                    <p><strong>4.2. רף תחתון סודי (Reserve Price):</strong> המפעיל קובע מראש עבור כל מכרז מחיר רף תחתון סודי שאינו גלוי למשתתפים. בתום 10 דקות טרום-המכרז תיפתח הזירה החיה: ככל שההצעה החסויה הגבוהה ביותר עומדת או עולה על הרף התחתון הסודי – ייפתח המכרז החי במחיר זה כשהסוחר שהגיש אותה מוביל. ככל שאף הצעה לא הגיעה לרף התחתון הסודי – תציב המערכת אוטומטית את <strong>מחיר הרף התחתון הסודי כהצעת פתיחה מחייבת</strong>.</p>
-                    <p><strong>4.3. ספירה לאחור דינמית והגשת הצעות:</strong> מרגע פתיחת הזירה החיה, רץ שעון ספירה לאחור דינמי ב-6 שלבים (קפיצות של 2,000 ₪, 1,000 ₪ ו-500 ₪ בהתאמה למשך השעון), כאשר כל הגשת הצעה מאפסת את שעון הסבב הנוכחי. לחיצה על כפתור הגשת הצעה מהווה קיבול משפטי מחייב ובלתי ניתן לביטול.</p>
+                    <p><strong>4.2. רף תחתון סודי וזכות המפעיל להורדתו בכל שלב:</strong> המפעיל קובע עבור כל מכרז מחיר רף תחתון סודי שאינו גלוי למשתתפים. בתום 10 דקות טרום-המכרז תיפתח הזירה החיה: ככל שההצעה החסויה הגבוהה ביותר עומדת או עולה על הרף התחתון הסודי – ייפתח המכרז החי במחיר זה כשהסוחר שהגיש אותה מוביל. ככל שאף הצעה לא הגיעה לרף התחתון הסודי – תציב המערכת אוטומטית את <strong>מחיר הרף התחתון הסודי כהצעת פתיחה</strong>. <strong>המפעיל שומר לעצמו את הזכות המלאה להוריד או לעדכן את מחיר הרף התחתון בכל שלב של המכרז ובכל רגע נתון טרם קבלת הצעה מחייבת; הורדת רף תחתון כאמור תעדכן את המחיר המוצג ותאפס את השלב הנוכחי של המכרז ואת שעון העצר שלו מחדש.</strong></p>
+                    <p><strong>4.3. ספירה לאחור דינמית והגשת הצעות:</strong> מרגע פתיחת הזירה החיה, רץ שעון ספירה לאחור דינמי ב-6 שלבים (קפיצות של 2,000 ₪, 1,000 ₪ ו-500 ₪ למשך 20 שניות, ולאחריהן 10 שניות אחרונות), כאשר כל הגשת הצעה מאפסת את שעון הסבב הנוכחי. לחיצה על כפתור הגשת הצעה מהווה קיבול משפטי מחייב ובלתי ניתן לביטול.</p>
                     <p><strong>4.4. ביטול מכרז אוטומטי:</strong> במקרה שבו נפתחה הזירה החיה במחיר הרף התחתון הסודי (בהיעדר הצעות מוקדמות שעברו אותו) ולא הוגשה כל הצעת המשך מצד המשתתפים עד לתום כלל סבבי הספירה לאחור, יבוטל המכרז אוטומטית ולא תשתכלל עסקה.</p>
                 </div>
 
@@ -956,13 +988,16 @@
         let incrementOverlayTimeout = null;
         let lastWholeSecondPlayed = -1;
         let isApplyingRemoteState = false;
+        let isAdminUnlocked = false;
+        let regUploadedFiles = { trade: null, secondary: null };
 
+        // שלב 5 (הקפצות 500 ₪) = 20 שניות, ולאחריו שלב 6 = 10 שניות אחרונות
         const LIVE_STAGES = {
             1: { duration: 50, increment: 2000, centiseconds: false, label: 'שעון זירה חי' },
             2: { duration: 30, increment: 2000, centiseconds: false, label: 'שעון זירה חי' },
             3: { duration: 30, increment: 1000, centiseconds: false, label: 'שעון זירה חי' },
             4: { duration: 20, increment: 1000, centiseconds: false, label: 'שעון זירה חי' },
-            5: { duration: 10, increment: 500,  centiseconds: true,  label: 'שעון זירה חי' },
+            5: { duration: 20, increment: 500,  centiseconds: true,  label: 'שעון זירה חי (קפיצות 500 ₪)' },
             6: { duration: 10, increment: 500,  centiseconds: true,  label: '10 שניות אחרונות!' }
         };
 
@@ -1027,7 +1062,7 @@
                 }
                 if (data.pendingDealers) pendingDealers = data.pendingDealers;
                 if (data.approvedDealers) approvedDealers = data.approvedDealers;
-                if (!document.getElementById('admin-dashboard').classList.contains('hidden')) {
+                if (isAdminUnlocked && !document.getElementById('admin-dashboard').classList.contains('hidden')) {
                     renderAdminLists();
                 }
             } finally {
@@ -1035,6 +1070,7 @@
             }
         });
 
+        // לוגו נקי וממורכז למסך הבית ללא מסגרת צהובה מסביב
         function generateHomeScreenAppIcon() {
             try {
                 const size = 512;
@@ -1049,18 +1085,14 @@
                 ctx.fillStyle = bgGrad;
                 ctx.fillRect(0, 0, size, size);
 
-                ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
-                ctx.lineWidth = 14;
-                ctx.strokeRect(24, 24, size - 48, size - 48);
-
-                ctx.font = '900 185px Outfit, Heebo, Arial, sans-serif';
+                ctx.font = '900 225px Outfit, Heebo, Arial, sans-serif';
                 ctx.textBaseline = 'middle';
 
                 const biWidth = ctx.measureText('Bi').width;
                 const dWidth = ctx.measureText('D').width;
                 const totalWidth = biWidth + dWidth;
                 const startX = (size - totalWidth) / 2;
-                const centerY = size / 2 + 8;
+                const centerY = size / 2 + 10;
 
                 ctx.fillStyle = '#FFFFFF';
                 ctx.fillText('Bi', startX, centerY);
@@ -1128,7 +1160,7 @@
             } else if (newIncrement === 500) {
                 iconEl.textContent = '🔥';
                 titleEl.textContent = 'מדרגת הקפיצה ירדה ל-500 ₪!';
-                subEl.textContent = 'כל לחיצה מקפיצה כעת ב-500 ₪ בלבד';
+                subEl.textContent = '20 שניות למדרגת 500 ₪ לפני 10 השניות האחרונות';
             }
 
             overlay.classList.remove('hidden');
@@ -1225,18 +1257,8 @@
                 businessName: 'אברהם פרימיום קארס בע״מ',
                 taxId: '514892013',
                 tradeLicense: '91204',
-                docsSummary: 'תו סחר #91204 + תעודת התאגדות'
-            },
-            {
-                id: 'req-2',
-                track: 'PILOT',
-                name: 'גיא (חבר לבדיקות)',
-                phone: '052-3344556',
-                entityType: 'חשבון פיילוט / בדיקה',
-                businessName: 'בדיקת מערכת',
-                taxId: '—',
-                tradeLicense: 'PILOT-01',
-                docsSummary: 'ללא תו סחר (מצב פיילוט)'
+                docsSummary: 'תו סחר #91204 + תעודת התאגדות',
+                files: []
             }
         ];
 
@@ -1246,6 +1268,77 @@
             { id: '3319', name: 'מאור חדד', businessName: 'חדד רכבים', phone: '053-6655443', tradeLicense: '54901', isPilot: false, status: 'ACTIVE', cancelledBid: 0 },
             { id: '9012', name: 'שמעון פרץ', businessName: 'פרץ אוטו', phone: '050-8877665', tradeLicense: '41209', isPilot: false, status: 'BANNED', cancelledBid: 292000 }
         ];
+
+        function updateAdminVisibilityUI() {
+            const simBar = document.getElementById('admin-sim-bar');
+            const simBlindBtn = document.getElementById('sim-rival-blind-btn');
+            const simLiveBtn = document.getElementById('sim-rival-live-btn');
+
+            if (isAdminUnlocked) {
+                simBar.classList.remove('hidden');
+                simBlindBtn.classList.remove('hidden');
+                simLiveBtn.classList.remove('hidden');
+            } else {
+                simBar.classList.add('hidden');
+                simBlindBtn.classList.add('hidden');
+                simLiveBtn.classList.add('hidden');
+            }
+            updateAdminLiveFloorBar();
+        }
+
+        function updateAdminLiveFloorBar() {
+            const bar = document.getElementById('admin-live-floor-bar');
+            const floorDisplay = document.getElementById('admin-current-floor-display');
+            if (!bar) return;
+
+            const canLowerFloor = isAdminUnlocked &&
+                (auction.phase === 'PREBID' || (auction.phase === 'LIVE' && auction.liveBidsCountAfterOpen === 0));
+
+            if (canLowerFloor) {
+                bar.classList.remove('hidden');
+                floorDisplay.textContent = formatILS(auction.hiddenReserveFloor);
+            } else {
+                bar.classList.add('hidden');
+            }
+        }
+
+        // פונקציית אדמין: הורדת רף תחתון בכל שלב ואיפוס השלב הנוכחי מחדש
+        window.adminLowerFloorPrice = () => {
+            if (!isAdminUnlocked) return;
+            const input = document.getElementById('admin-new-floor-input');
+            const newFloor = Number(input.value);
+
+            if (!newFloor || newFloor < 5000) {
+                showToast('נא להזין סכום רף תחתון תקין', 'warning');
+                return;
+            }
+            if (newFloor >= auction.hiddenReserveFloor) {
+                showToast(`הסכום החדש חייב להיות נמוך מהרף הנוכחי (${formatILS(auction.hiddenReserveFloor)})`, 'warning');
+                return;
+            }
+            if (auction.phase === 'LIVE' && auction.liveBidsCountAfterOpen > 0) {
+                showToast('לא ניתן להוריד רף תחתון לאחר שכבר הוגשה הצעה מחייבת מסוחר.', 'error');
+                return;
+            }
+
+            auction.hiddenReserveFloor = newFloor;
+            auction.currentPrice = newFloor;
+
+            if (auction.phase === 'PREBID') {
+                auction.preBidSecondsLeft = 600;
+            } else if (auction.phase === 'LIVE') {
+                // איפוס מלא של השלב הנוכחי עם הטיימר המלא שלו
+                auction.liveSecondsLeft = LIVE_STAGES[auction.liveStep].duration;
+                lastWholeSecondPlayed = -1;
+            }
+
+            input.value = '';
+            playTone('drop');
+            syncStateToCloud();
+            renderAuctionPhaseUI();
+            updateAdminLiveFloorBar();
+            showToast(`✅ הרף התחתון עודכן ל-${formatILS(newFloor)} והשלב הנוכחי אופס מחדש!`, 'success');
+        };
 
         function playTone(type) {
             if (!soundEnabled || typeof Tone === 'undefined') return;
@@ -1306,7 +1399,7 @@
             activeTab.classList.remove('text-slate-300', 'font-semibold');
             activeTab.classList.add('bg-gold-400', 'text-obsidian-950', 'shadow', 'font-bold');
 
-            if (view === 'admin') renderAdminLists();
+            if (view === 'admin' && isAdminUnlocked) renderAdminLists();
         };
 
         function updateLegalViewerUI() {
@@ -1315,11 +1408,11 @@
             if (activeViewers >= 10) {
                 textEl.textContent = `${activeViewers} סוחרים צופים בזירה כעת`;
                 textEl.className = 'font-bold text-emerald-300';
-                btnEl.textContent = `👁️ צופים: ${activeViewers}`;
+                if (btnEl) btnEl.textContent = `👁️ צופים: ${activeViewers}`;
             } else {
                 textEl.textContent = 'הזירה פתוחה למשתתפים מאושרים';
                 textEl.className = 'font-bold text-slate-300';
-                btnEl.textContent = `👁️ צופים: ${activeViewers}`;
+                if (btnEl) btnEl.textContent = `👁️ צופים: ${activeViewers}`;
             }
         }
 
@@ -1611,6 +1704,7 @@
         }, 50);
 
         function concludeAuction() {
+            // ביטול אוטומטי בסוף הטיימר האחרון אם לא הוגשה הצעה שעוברת את הרף התחתון
             if (auction.openedByReserve && auction.liveBidsCountAfterOpen === 0) {
                 auction.phase = 'CANCELLED';
                 syncStateToCloud();
@@ -1626,7 +1720,7 @@
             syncStateToCloud();
             showToast(`🏆 המכרז הסתיים! הזוכה: סוחר #${auction.leaderId} במחיר ${formatILS(auction.currentPrice)}`, 'success');
             renderAuctionPhaseUI();
-            if (!document.getElementById('admin-dashboard').classList.contains('hidden')) {
+            if (isAdminUnlocked && !document.getElementById('admin-dashboard').classList.contains('hidden')) {
                 renderAdminLists();
             }
         }
@@ -1788,6 +1882,7 @@
                 `;
             }
             updateTimersDisplay();
+            updateAdminLiveFloorBar();
         }
 
         function updateTimersDisplay() {
@@ -1836,6 +1931,7 @@
             simSpeed = s;
             [1, 5, 15].forEach(val => {
                 const btn = document.getElementById(`spd-${val}`);
+                if (!btn) return;
                 if (val === s) {
                     btn.className = 'spd-btn px-2 py-0.5 rounded bg-gold-400 text-obsidian-950 font-bold';
                 } else {
@@ -1874,12 +1970,19 @@
             const track = document.querySelector('input[name="regTrack"]:checked').value;
             const kycBox = document.getElementById('dealer-kyc-fields');
             const pilotNote = document.getElementById('pilot-track-note');
+            const tradeFile = document.getElementById('reg-file-trade');
+            const secFile = document.getElementById('reg-file-secondary');
+
             if (track === 'PILOT') {
                 kycBox.classList.add('hidden');
                 pilotNote.classList.remove('hidden');
+                if (tradeFile) tradeFile.required = false;
+                if (secFile) secFile.required = false;
             } else {
                 kycBox.classList.remove('hidden');
                 pilotNote.classList.add('hidden');
+                if (tradeFile) tradeFile.required = true;
+                if (secFile) secFile.required = true;
             }
         };
 
@@ -1889,11 +1992,38 @@
             const docLabel = document.getElementById('reg-secondary-doc-label');
             if (type === 'LTD') {
                 idLabel.textContent = 'מספר ח.פ (חברה בע״מ) *';
-                docLabel.textContent = '2. תעודת התאגדות מרשם החברות *';
+                docLabel.textContent = '2. תעודת התאגדות מרשם החברות (חובה) *';
             } else {
                 idLabel.textContent = 'מספר ת.ז / עוסק מורשה *';
-                docLabel.textContent = '2. צילום תעודת זהות (כולל ספח) *';
+                docLabel.textContent = '2. צילום תעודת זהות כולל ספח (חובה) *';
             }
+        };
+
+        // קריאת ושמירת 2 הקבצים של הסוחר החדש
+        window.handleRegFileChange = (input, slot) => {
+            const file = input.files && input.files[0];
+            const statusEl = document.getElementById(`reg-file-${slot}-status`);
+            if (!file) {
+                regUploadedFiles[slot] = null;
+                if (statusEl) {
+                    statusEl.textContent = 'טרם הועלה קובץ (חובה)';
+                    statusEl.className = 'text-[11px] text-rose-400 font-semibold mt-1.5';
+                }
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+                regUploadedFiles[slot] = {
+                    name: file.name,
+                    type: file.type,
+                    dataUrl: reader.result
+                };
+                if (statusEl) {
+                    statusEl.textContent = `✓ הועלה: ${file.name}`;
+                    statusEl.className = 'text-[11px] text-emerald-400 font-bold mt-1.5';
+                }
+            };
+            reader.readAsDataURL(file);
         };
 
         window.handleRegistrationSubmit = (e) => {
@@ -1905,13 +2035,25 @@
             if (track === 'DEALER') {
                 const entitySelect = document.getElementById('reg-entity-type');
                 const entityType = entitySelect.value === 'LTD' ? 'חברה בע״מ' : 'עוסק מורשה';
-                const businessName = document.getElementById('reg-business-name').value.trim() || 'סוכנות רכב';
-                const taxId = document.getElementById('reg-tax-id').value.trim() || '515000000';
+                const businessName = document.getElementById('reg-business-name').value.trim();
+                const taxId = document.getElementById('reg-tax-id').value.trim();
                 const tradeLicense = document.getElementById('reg-trade-license').value.trim();
-                if (!tradeLicense) {
-                    showToast('חובה להזין מספר תו סחר בתוקף', 'warning');
+
+                if (!businessName || !taxId || !tradeLicense) {
+                    showToast('חובה למלא שם עסק, מספר זיהוי ומספר תו סחר בתוקף', 'warning');
                     return;
                 }
+
+                // חסימה קשיחה: לא מאפשר לשלוח פנייה של סוחר חדש אם לא העלה את 2 הקבצים הנדרשים
+                const tradeInput = document.getElementById('reg-file-trade');
+                const secInput = document.getElementById('reg-file-secondary');
+                if (!regUploadedFiles.trade || !regUploadedFiles.secondary || !tradeInput.files.length || !secInput.files.length) {
+                    showToast('לא ניתן לשלוח פנייה של סוחר חדש ללא העלאת 2 הקבצים הנדרשים (תו סחר + ת.ז / תעודת התאגדות).', 'error');
+                    return;
+                }
+
+                const secDocTitle = entitySelect.value === 'LTD' ? 'תעודת התאגדות' : 'תעודת זהות וספח';
+
                 pendingDealers.unshift({
                     id: 'req-' + Date.now(),
                     track: 'DEALER',
@@ -1921,7 +2063,11 @@
                     businessName,
                     taxId,
                     tradeLicense,
-                    docsSummary: `תו סחר #${tradeLicense} + ${entitySelect.value === 'LTD' ? 'תעודת התאגדות' : 'ת.ז וספח'}`
+                    docsSummary: `תו סחר #${tradeLicense} + ${secDocTitle}`,
+                    files: [
+                        { label: 'תעודת תו סחר', ...regUploadedFiles.trade },
+                        { label: secDocTitle, ...regUploadedFiles.secondary }
+                    ]
                 });
             } else {
                 pendingDealers.unshift({
@@ -1933,15 +2079,46 @@
                     businessName: 'בדיקת מערכת',
                     taxId: '—',
                     tradeLicense: 'PILOT-' + Math.floor(10 + Math.random() * 89),
-                    docsSummary: 'ללא תו סחר (חשבון בדיקת חברים)'
+                    docsSummary: 'ללא תו סחר (חשבון בדיקת חברים)',
+                    files: []
                 });
             }
 
             e.target.reset();
+            regUploadedFiles = { trade: null, secondary: null };
+            const st1 = document.getElementById('reg-file-trade-status');
+            const st2 = document.getElementById('reg-file-secondary-status');
+            if (st1) { st1.textContent = 'טרם הועלה קובץ (1 מתוך 2 חובה)'; st1.className = 'text-[11px] text-rose-400 font-semibold mt-1.5'; }
+            if (st2) { st2.textContent = 'טרם הועלה קובץ (2 מתוך 2 חובה)'; st2.className = 'text-[11px] text-rose-400 font-semibold mt-1.5'; }
+
             toggleRegTrack();
             syncStateToCloud();
-            showToast('הבקשה נשלחה! עבור לניהול (Admin) כדי לאשר ולהנפיק מספר סוחר קבוע.', 'success');
+            showToast('הבקשה והמסמכים נשלחו בהצלחה לאישור המנהל!', 'success');
             switchView('pending');
+        };
+
+        window.openAdminUploadedFile = (reqId, fileIdx) => {
+            const req = pendingDealers.find(p => p.id === reqId);
+            if (!req || !req.files || !req.files[fileIdx]) {
+                showToast('הקובץ אינו זמין לתצוגה', 'warning');
+                return;
+            }
+            const f = req.files[fileIdx];
+            const modal = document.getElementById('admin-uploaded-doc-modal');
+            const titleEl = document.getElementById('admin-uploaded-doc-title');
+            const bodyEl = document.getElementById('admin-uploaded-doc-body');
+            const dlEl = document.getElementById('admin-uploaded-doc-dl');
+
+            titleEl.textContent = `${f.label} — ${req.businessName} (${req.name})`;
+            dlEl.href = f.dataUrl;
+            dlEl.download = f.name || 'dealer-document';
+
+            if (f.dataUrl.startsWith('data:application/pdf')) {
+                bodyEl.innerHTML = `<iframe src="${f.dataUrl}" class="w-full h-[62vh] rounded-xl bg-white"></iframe>`;
+            } else {
+                bodyEl.innerHTML = `<img src="${f.dataUrl}" alt="${f.label}" class="max-h-[62vh] max-w-full rounded-xl object-contain" />`;
+            }
+            modal.classList.remove('hidden');
         };
 
         window.sendLoginOtp = () => {
@@ -1972,21 +2149,25 @@
         window.unlockAdmin = () => {
             const phone = document.getElementById('admin-phone-input').value.replace(/[^0-9]/g, '');
             const pin = document.getElementById('admin-pin-input').value.trim();
-            if (phone !== '0527722277' || pin !== '1234') {
+            if ((phone !== '0527722277' && phone !== '0527722777') || pin !== '1234') {
                 showToast('גישה נדחתה! אימות מנהל ראשי נכשל.', 'error');
                 return;
             }
+            isAdminUnlocked = true;
             document.getElementById('admin-lock-screen').classList.add('hidden');
             document.getElementById('admin-dashboard').classList.remove('hidden');
             document.getElementById('admin-lock-badge').classList.replace('bg-gold-400', 'bg-emerald-400');
+            updateAdminVisibilityUI();
             renderAdminLists();
             showToast('אומתת כמנהל ראשי (איתי פוזיצקי)', 'success');
         };
 
         window.lockAdmin = () => {
+            isAdminUnlocked = false;
             document.getElementById('admin-dashboard').classList.add('hidden');
             document.getElementById('admin-lock-screen').classList.remove('hidden');
             document.getElementById('admin-lock-badge').classList.replace('bg-emerald-400', 'bg-gold-400');
+            updateAdminVisibilityUI();
         };
 
         function renderAdminLists() {
@@ -2004,6 +2185,15 @@
                                 </span>
                                 <div class="font-black text-white text-sm mt-1">${p.name} • ${p.businessName}</div>
                                 <div class="text-slate-400 mt-0.5">נייד: ${p.phone} | מסמכים: ${p.docsSummary}</div>
+                                ${p.files && p.files.length > 0 ? `
+                                    <div class="flex flex-wrap gap-2 mt-2">
+                                        ${p.files.map((f, idx) => `
+                                            <button type="button" onclick="openAdminUploadedFile('${p.id}', ${idx})" class="px-2.5 py-1 rounded-lg bg-obsidian-850 border border-gold-400/40 text-gold-400 font-bold text-[11px] hover:bg-gold-400 hover:text-obsidian-950 transition">
+                                                📄 צפה ב: ${f.label}
+                                            </button>
+                                        `).join('')}
+                                    </div>
+                                ` : ''}
                             </div>
                         </div>
                         <div class="flex gap-2">
@@ -2277,6 +2467,7 @@
         generateHomeScreenAppIcon();
         renderVehicleDetails();
         updateLegalViewerUI();
+        updateAdminVisibilityUI();
         renderAuctionPhaseUI();
         renderLiveFeed();
     </script>
