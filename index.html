@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#090B10">
     <title>BiDealer | בידילר — זירת המכרזים הסגורה לסוחרים</title>
 
-    <!-- Dynamic Home Screen Icons & Manifest (Clean, Borderless, Centered BiD Square Icon) -->
+    <!-- Dynamic Home Screen Icons & Manifest -->
     <link id="dynamic-apple-icon" rel="apple-touch-icon" href="">
     <link id="dynamic-favicon" rel="icon" type="image/png" href="">
     <link id="dynamic-manifest" rel="manifest" href="">
@@ -149,17 +149,17 @@
                 </div>
             </div>
 
-            <!-- Second Row: Dynamic Navigation Bar (Changes based on Logged-in vs Guest) -->
+            <!-- Second Row: Dynamic Navigation Bar -->
             <nav id="main-nav-bar" class="flex flex-wrap items-center gap-1.5 bg-obsidian-950/90 p-1.5 rounded-2xl border border-slate-800/90 w-full">
                 <!-- Populated dynamically by renderNavBar() -->
             </nav>
         </div>
 
-        <!-- Admin-Only Simulation & Testing Bar (Hidden unless Admin unlocked) -->
+        <!-- Admin-Only Simulation & Testing Bar (Visible ONLY when Admin UID is authenticated) -->
         <div id="admin-sim-bar" class="hidden bg-obsidian-950/95 border-t border-slate-800/80 px-3 sm:px-6 py-2">
             <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs">
                 <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                    <span class="text-gold-400 font-bold">⚡ כלי בדיקה וניהול זירה:</span>
+                    <span class="text-gold-400 font-bold">⚡ כלי ניהול זירה:</span>
                     <div class="inline-flex rounded-lg bg-obsidian-900 p-0.5 border border-slate-800">
                         <button onclick="setSpeed(1)" id="spd-1" class="spd-btn px-2 py-0.5 rounded bg-gold-400 text-obsidian-950 font-bold">1x</button>
                         <button onclick="setSpeed(5)" id="spd-5" class="spd-btn px-2 py-0.5 rounded text-slate-300 hover:text-white">5x</button>
@@ -204,7 +204,6 @@
                     </p>
                 </div>
 
-                <!-- Standard Toggle: Login vs Register -->
                 <div class="grid grid-cols-2 gap-2 bg-obsidian-950 p-1.5 rounded-2xl border border-slate-800">
                     <button type="button" onclick="switchView('guest')" class="py-2.5 rounded-xl bg-gold-400 text-obsidian-950 font-black text-xs sm:text-sm shadow">
                         כניסת סוחרים
@@ -214,7 +213,6 @@
                     </button>
                 </div>
 
-                <!-- Phone + Password Login Form -->
                 <form onsubmit="handlePhonePasswordLogin(event)" class="bg-obsidian-950/90 border border-slate-800 rounded-2xl p-5 space-y-4">
                     <div>
                         <label class="block text-xs font-bold text-slate-300 mb-1.5">מספר טלפון נייד רשום:</label>
@@ -250,14 +248,14 @@
         </section>
 
         <!-- ================================================================ -->
-        <!-- VIEW 2: DEALER REGISTRATION (MANDATORY 2 FILES + PERSONAL PASS)  -->
+        <!-- VIEW 2: DEALER REGISTRATION (LICENSED DEALERS ONLY • 2 DOCS)     -->
         <!-- ================================================================ -->
         <section id="view-register" class="hidden max-w-3xl mx-auto">
             <div class="obsidian-card rounded-3xl p-5 sm:p-8 space-y-6">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
                     <div>
                         <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-gold-400/15 text-gold-400 border border-gold-400/30">
-                            הצטרפות לזירה הסגורה • ללא פרטי אשראי
+                            הצטרפות לסוחרי רכב מורשים בלבד • ללא פרטי אשראי
                         </span>
                         <h2 class="text-2xl sm:text-3xl font-black text-white mt-2">הרשמת סוחר חדש</h2>
                     </div>
@@ -267,21 +265,9 @@
                 </div>
 
                 <form id="registration-form" onsubmit="handleRegistrationSubmit(event)" class="space-y-5">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <label class="cursor-pointer">
-                            <input type="radio" name="regTrack" value="DEALER" checked onchange="toggleRegTrack()" class="peer sr-only">
-                            <div class="p-4 rounded-2xl bg-obsidian-950 border-2 border-slate-800 peer-checked:border-gold-400 peer-checked:bg-gold-400/10 transition">
-                                <div class="font-black text-white text-sm">🏢 סוחר רכב מורשה (תו סחר)</div>
-                                <div class="text-xs text-slate-400 mt-1">חובה לצרף 2 קבצים: תו סחר + ת.ז / תעודת התאגדות</div>
-                            </div>
-                        </label>
-                        <label class="cursor-pointer">
-                            <input type="radio" name="regTrack" value="PILOT" onchange="toggleRegTrack()" class="peer sr-only">
-                            <div class="p-4 rounded-2xl bg-obsidian-950 border-2 border-slate-800 peer-checked:border-sky-400 peer-checked:bg-sky-500/10 transition">
-                                <div class="font-black text-sky-300 text-sm">🧪 חשבון פיילוט / בדיקה</div>
-                                <div class="text-xs text-slate-400 mt-1">הרשמה לבדיקות מערכת ללא תו סחר</div>
-                            </div>
-                        </label>
+                    <div class="p-4 rounded-2xl bg-obsidian-950 border border-gold-400/40">
+                        <div class="font-black text-gold-400 text-sm">🏢 סוחר רכב מורשה (תו סחר בתוקף)</div>
+                        <div class="text-xs text-slate-300 mt-1">תנאי סף לשליחת בקשה: הזנת פרטי העסק והעלאת 2 קבצים ברורים (תו סחר בתוקף + תעודת זהות כולל ספח / תעודת התאגדות).</div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -300,7 +286,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-bold text-gold-400 mb-1.5">בחר סיסמה אישית לכניסה (לפחות 6 תווים) *</label>
-                            <input type="password" id="reg-password" required minlength="6" placeholder="לדוגמה: 123456 או סיסמה אישית" dir="ltr" autocomplete="new-password"
+                            <input type="password" id="reg-password" required minlength="6" placeholder="בחר סיסמה אישית" dir="ltr" autocomplete="new-password"
                                 class="w-full bg-obsidian-950 border border-gold-400/50 focus:border-gold-400 rounded-xl px-4 py-3 text-sm text-white font-bold outline-none">
                         </div>
                         <div>
@@ -322,7 +308,7 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-300 mb-1.5">שם העסק / החברה *</label>
-                                <input type="text" id="reg-business-name" placeholder="א.ב מוטורס בע״מ"
+                                <input type="text" id="reg-business-name" required placeholder="א.ב מוטורס בע״מ"
                                     class="w-full bg-obsidian-900 border border-slate-700 focus:border-gold-400 rounded-xl px-4 py-3 text-sm text-white outline-none">
                             </div>
                         </div>
@@ -330,12 +316,12 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label id="reg-id-label" class="block text-xs font-bold text-slate-300 mb-1.5">מספר ת.ז / עוסק מורשה *</label>
-                                <input type="text" id="reg-tax-id" placeholder="9 ספרות"
+                                <input type="text" id="reg-tax-id" required placeholder="9 ספרות"
                                     class="w-full bg-obsidian-900 border border-slate-700 focus:border-gold-400 rounded-xl px-4 py-3 text-sm text-white outline-none">
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-gold-400 mb-1.5">מספר תו סחר (רשום במשרד התחבורה) *</label>
-                                <input type="text" id="reg-trade-license" placeholder="לדוגמה: 88412"
+                                <input type="text" id="reg-trade-license" required placeholder="לדוגמה: 88412"
                                     class="w-full bg-obsidian-900 border border-gold-400/40 focus:border-gold-400 rounded-xl px-4 py-3 text-sm text-white font-bold outline-none">
                             </div>
                         </div>
@@ -353,10 +339,6 @@
                                 <div id="reg-file-secondary-status" class="text-[11px] text-rose-400 font-semibold mt-1.5">טרם הועלה קובץ (2 מתוך 2 חובה)</div>
                             </div>
                         </div>
-                    </div>
-
-                    <div id="pilot-track-note" class="hidden bg-sky-500/10 border border-sky-500/30 rounded-2xl p-4 text-xs text-sky-200">
-                        🧪 <strong>מצב פיילוט:</strong> חשבון בדיקה בלבד ללא תו סחר.
                     </div>
 
                     <div class="bg-obsidian-950 border border-gold-400/30 rounded-2xl p-4 space-y-3">
@@ -442,9 +424,8 @@
                 </div>
             </div>
 
-            <!-- ACTIVE AUCTION CONTENT (ONLY SHOWN WHEN AN AUCTION IS ACTIVE / WON / CANCELLED) -->
+            <!-- ACTIVE AUCTION CONTENT -->
             <div id="active-auction-wrapper" class="hidden space-y-6">
-                <!-- Vehicle Top Strip + Legal Live Viewer Counter (>=10 only) -->
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-obsidian-850/90 border border-slate-800 rounded-2xl p-3.5 sm:px-5">
                     <div>
                         <div class="flex flex-wrap items-center gap-2">
@@ -635,7 +616,6 @@
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <!-- My Wins -->
                 <div class="obsidian-card rounded-3xl p-5 sm:p-6 space-y-4 border-emerald-500/35">
                     <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                         <h3 class="text-lg font-black text-emerald-400">🏆 הזכיות שלי</h3>
@@ -644,7 +624,6 @@
                     <div id="profile-wins-list" class="space-y-3"></div>
                 </div>
 
-                <!-- My Bids History -->
                 <div class="obsidian-card rounded-3xl p-5 sm:p-6 space-y-4">
                     <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                         <h3 class="text-lg font-black text-gold-400">📊 ההצעות שהגשתי</h3>
@@ -656,54 +635,38 @@
         </section>
 
         <!-- ================================================================ -->
-        <!-- VIEW 6: SUPER ADMIN PANEL (LOCKED BEHIND 052-7722777 + PIN)      -->
+        <!-- VIEW 6: SUPER ADMIN PANEL (LOCKED TO ADMIN UID ONLY)             -->
         <!-- ================================================================ -->
         <section id="view-admin" class="hidden">
             
-            <!-- Admin Security Lock Screen -->
-            <div id="admin-lock-screen" class="max-w-md mx-auto obsidian-card rounded-3xl p-6 sm:p-8 text-center space-y-5 border-2 border-gold-400/40">
-                <div class="w-16 h-16 rounded-2xl bg-gold-400/15 border border-gold-400/40 flex items-center justify-center mx-auto text-3xl">
-                    🛡️
+            <!-- Unauthorized Fallback Screen (No hardcoded PIN anywhere) -->
+            <div id="admin-lock-screen" class="max-w-md mx-auto obsidian-card rounded-3xl p-6 sm:p-8 text-center space-y-4 border-2 border-red-500/40">
+                <div class="w-16 h-16 rounded-2xl bg-red-500/15 border border-red-500/40 flex items-center justify-center mx-auto text-3xl">
+                    🔒
                 </div>
-                <div>
-                    <h2 class="text-2xl font-black text-white">אזור ניהול ראשי מוגן</h2>
-                    <p class="text-xs text-slate-400 mt-1">גישה מורשית למפעיל המערכת בלבד (איתי פוזיצקי)</p>
-                </div>
-                <div class="space-y-3 text-right">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-300 mb-1">נייד מנהל ראשי מאומת:</label>
-                        <input type="tel" id="admin-phone-input" placeholder="052-7722777" dir="ltr"
-                            class="w-full bg-obsidian-950 border border-slate-700 rounded-xl px-4 py-3 text-sm font-bold text-white text-center outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-300 mb-1">קוד מאסטר אישי:</label>
-                        <input type="password" id="admin-pin-input" placeholder="••••" maxlength="6"
-                            class="w-full bg-obsidian-950 border border-gold-400/40 rounded-xl px-4 py-3 text-lg font-black text-gold-400 text-center tracking-widest outline-none">
-                    </div>
-                    <button onclick="unlockAdmin()" class="w-full gold-gradient text-obsidian-950 font-black py-3.5 rounded-xl text-sm shadow-lg hover:brightness-110 transition">
-                        🔓 פתח לוח ניהול ראשי
-                    </button>
-                </div>
+                <h2 class="text-2xl font-black text-white">גישה למנהל המערכת בלבד</h2>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    לוח הבקרה הראשי מוגן באימות Firebase של מפעיל המערכת בלבד. אם הנך מנהל המערכת, התחבר עם מספר הנייד והסיסמה האישית שלך במסך הכניסה.
+                </p>
+                <button onclick="switchView('guest')" class="w-full gold-gradient text-obsidian-950 font-black py-3 rounded-xl text-sm">
+                    מעבר למסך התחברות
+                </button>
             </div>
 
-            <!-- Unlocked Admin Dashboard -->
+            <!-- Unlocked Admin Dashboard (Rendered ONLY when Firebase UID matches Owner) -->
             <div id="admin-dashboard" class="hidden space-y-6">
                 
-                <!-- Admin Top Bar -->
                 <div class="flex flex-wrap items-center justify-between gap-3 bg-obsidian-850 border border-gold-400/30 rounded-2xl p-4">
                     <div>
                         <h2 class="text-xl font-black text-white">לוח בקרה ראשי — איתי פוזיצקי</h2>
-                        <p class="text-xs text-slate-400">ניהול מכרזים, רף תחתון סודי, תעודת זוכה, מפל הצעות ואישור סוחרים</p>
+                        <p class="text-xs text-slate-400">מאומת בשרתי Firebase • ניהול מכרזים, רף תחתון, תעודת זוכה ואישור סוחרים</p>
                     </div>
                     <div class="flex items-center gap-2 flex-wrap">
                         <button onclick="clearToEmptyArena()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs font-bold transition">
                             🧹 נקה זירה (ללא מכרז פעיל)
                         </button>
                         <button onclick="deleteAllPilotUsers()" class="px-3.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 text-xs font-bold transition">
-                            🗑️ מחק משתמשי פיילוט
-                        </button>
-                        <button onclick="lockAdmin()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">
-                            🔒 נעל ניהול
+                            🗑️ נקה שאריות פיילוט
                         </button>
                     </div>
                 </div>
@@ -824,10 +787,6 @@
                 © 2026 <strong class="text-white">BiDealer | בידילר</strong> •
                 <button onclick="openTermsModal()" class="text-gold-400 hover:text-gold-300 underline font-bold transition">
                     תקנון ותנאי שימוש
-                </button>
-                •
-                <button onclick="switchView('admin')" class="text-slate-500 hover:text-slate-300 transition">
-                    ניהול מערכת
                 </button>
             </div>
         </div>
@@ -985,7 +944,7 @@
         </div>
     </div>
 
-    <!-- ==================== FIREBASE REALTIME CLOUD SYNC + ZERO-COST AUTH & AUCTION ENGINE ==================== -->
+    <!-- ==================== FIREBASE REALTIME CLOUD SYNC + UID-LOCKED ADMIN ENGINE ==================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import {
@@ -1013,13 +972,15 @@
             appId: "1:1046916094462:web:7bb5a29753c4eaadcc08af"
         };
 
+        // ה-UID הבלעדי של מנהל המערכת (איתי פוזיצקי) ב-Firebase Authentication
+        const OWNER_ADMIN_UID = "QHAYi4N1L7fNmYLUDJN0wCdxY9U2";
+
         const fbApp = initializeApp(firebaseConfig);
         const fbDb = getDatabase(fbApp);
         const fbAuth = getAuth(fbApp);
 
-        const SESSION_COOKIE_KEY = 'bidealer_saved_dealer_v1';
+        const SESSION_COOKIE_KEY = 'bidealer_saved_dealer_v2';
 
-        // המרת מספר טלפון למזהה אימות פנימי של Firebase (0 ₪, ללא הגבלת משתמשים)
         function phoneToAuthIdentifier(rawPhone) {
             const digits = String(rawPhone || '').replace(/[^0-9]/g, '');
             const normalized = digits.startsWith('972') ? '0' + digits.slice(3) : digits;
@@ -1042,7 +1003,6 @@
         let regUploadedFiles = { trade: null, secondary: null };
         let currentView = 'guest';
 
-        // שלב 5 (הקפצות 500 ₪) = 20 שניות, ולאחריו שלב 6 = 10 שניות אחרונות
         const LIVE_STAGES = {
             1: { duration: 50, increment: 2000, centiseconds: false, label: 'שעון זירה חי' },
             2: { duration: 30, increment: 2000, centiseconds: false, label: 'שעון זירה חי' },
@@ -1068,7 +1028,7 @@
 
         let auction = {
             hasActiveAuction: false,
-            phase: 'NONE', // NONE | PREBID | LIVE | WON | CANCELLED
+            phase: 'NONE',
             preBidSecondsLeft: 600,
             hiddenReserveFloor: 0,
             blindBids: [],
@@ -1119,6 +1079,24 @@
                 if (raw) return JSON.parse(raw);
             } catch (e) {}
             return null;
+        }
+
+        function verifyOwnerPrivilege(fbUser) {
+            const authorized = Boolean(fbUser && fbUser.uid === OWNER_ADMIN_UID);
+            isAdminUnlocked = authorized;
+            const lockEl = document.getElementById('admin-lock-screen');
+            const dashEl = document.getElementById('admin-dashboard');
+            if (lockEl && dashEl) {
+                if (authorized) {
+                    lockEl.classList.add('hidden');
+                    dashEl.classList.remove('hidden');
+                } else {
+                    dashEl.classList.add('hidden');
+                    lockEl.classList.remove('hidden');
+                }
+            }
+            updateAdminVisibilityUI();
+            return authorized;
         }
 
         function recordDealerBid(dealerId, lotId, carTitle, amount, bidType) {
@@ -1217,8 +1195,7 @@
                 if (data.approvedDealers) approvedDealers = data.approvedDealers;
                 if (data.dealerRecords) dealerRecords = data.dealerRecords;
 
-                // סנכרון סטטוס המשתמש המחובר מול הרשימה המעודכנת בענן
-                if (currentUser) {
+                if (currentUser && !isAdminUnlocked) {
                     const cleanCurr = normalizePhoneDigits(currentUser.phone);
                     const foundApproved = approvedDealers.find(d => normalizePhoneDigits(d.phone) === cleanCurr);
                     if (foundApproved) {
@@ -1240,16 +1217,45 @@
             }
         });
 
-        // סנכרון אוטומטי עם Firebase Auth Session
+        // אימות מרכזי מול שרתי Firebase Authentication
         onAuthStateChanged(fbAuth, (fbUser) => {
-            if (fbUser && fbUser.email && !currentUser) {
+            if (!fbUser) {
+                isAdminUnlocked = false;
+                updateAdminVisibilityUI();
+                return;
+            }
+
+            // אם מדובר ב-UID של מנהל המערכת — פתיחה אוטומטית מלאה של הניהול והזירה
+            if (verifyOwnerPrivilege(fbUser)) {
+                const adminUser = approvedDealers.find(d => d.id === '1001') || {
+                    id: '1001',
+                    name: 'איתי פוזיצקי',
+                    businessName: 'BiDealer הנהלה',
+                    phone: '052-7722777',
+                    tradeLicense: 'MAIN-01',
+                    status: 'ACTIVE'
+                };
+                currentUser = { ...adminUser };
+                saveUserToBrowserStorage(currentUser);
+                if (currentView === 'guest' || currentView === 'pending') {
+                    switchView('arena');
+                } else {
+                    renderNavBar();
+                }
+                renderAuctionPhaseUI();
+                if (currentView === 'admin') renderAdminLists();
+                return;
+            }
+
+            // סוחר רגיל מחובר
+            if (fbUser.email) {
                 const phoneDigits = fbUser.email.split('@')[0];
                 const matchedApproved = approvedDealers.find(d => normalizePhoneDigits(d.phone) === phoneDigits);
                 const matchedPending = pendingDealers.find(p => normalizePhoneDigits(p.phone) === phoneDigits);
                 if (matchedApproved) {
                     currentUser = { ...matchedApproved };
                     saveUserToBrowserStorage(currentUser);
-                    switchView('arena');
+                    if (currentView === 'guest' || currentView === 'pending') switchView('arena');
                     renderAuctionPhaseUI();
                 } else if (matchedPending) {
                     currentUser = {
@@ -1266,7 +1272,6 @@
             }
         });
 
-        // לוגו נקי וממורכז למסך הבית ללא מסגרת צהובה מסביב
         function generateHomeScreenAppIcon() {
             try {
                 const size = 512;
@@ -1379,9 +1384,9 @@
 
             userPill.classList.remove('hidden');
             userPill.classList.add('flex');
-            headerIdEl.textContent = currentUser.status === 'PENDING' ? 'ממתין לאישור' : `#${currentUser.id}`;
+            headerIdEl.textContent = isAdminUnlocked ? 'מנהל ראשי #1001' : (currentUser.status === 'PENDING' ? 'ממתין לאישור' : `#${currentUser.id}`);
 
-            if (currentUser.status === 'PENDING') {
+            if (currentUser.status === 'PENDING' && !isAdminUnlocked) {
                 nav.innerHTML = `
                     <button onclick="switchView('pending')" class="flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-gold-400 text-obsidian-950 shadow">
                         ⏳ סטטוס בקשת הצטרפות
@@ -1401,8 +1406,8 @@
                     👤 אזור אישי (הצעות וזכיות)
                 </button>
                 ${isAdminUnlocked ? `
-                    <button onclick="switchView('admin')" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition ${currentView === 'admin' ? 'bg-emerald-400 text-obsidian-950 shadow' : 'bg-obsidian-850 text-emerald-300 border border-emerald-500/40'}">
-                        ⚙️ ניהול
+                    <button onclick="switchView('admin')" class="py-2 px-3.5 rounded-xl text-xs sm:text-sm font-black transition ${currentView === 'admin' ? 'bg-emerald-400 text-obsidian-950 shadow' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/50'}">
+                        🛡️ לוח ניהול ראשי
                     </button>
                 ` : ''}
                 <button onclick="logoutUser()" class="py-2 px-3 rounded-xl text-xs font-semibold text-slate-400 hover:text-white">
@@ -1413,16 +1418,20 @@
 
         window.handleLogoClick = () => {
             if (!currentUser) switchView('guest');
-            else if (currentUser.status === 'PENDING') switchView('pending');
+            else if (currentUser.status === 'PENDING' && !isAdminUnlocked) switchView('pending');
             else switchView('arena');
         };
 
         window.switchView = (view) => {
-            if (!currentUser && (view === 'arena' || view === 'profile' || view === 'pending')) {
+            if (!currentUser && (view === 'arena' || view === 'profile' || view === 'pending' || view === 'admin')) {
                 view = 'guest';
             }
-            if (currentUser && currentUser.status === 'PENDING' && (view === 'arena' || view === 'profile')) {
+            if (currentUser && currentUser.status === 'PENDING' && !isAdminUnlocked && (view === 'arena' || view === 'profile')) {
                 view = 'pending';
+            }
+            if (view === 'admin' && !isAdminUnlocked) {
+                view = currentUser ? 'arena' : 'guest';
+                showToast('גישה נדחתה — אזור הניהול פתוח למפעיל המערכת בלבד.', 'error');
             }
 
             currentView = view;
@@ -1671,7 +1680,7 @@
         };
 
         window.jumpToEndOfPreBid = () => {
-            if (!auction.hasActiveAuction || auction.phase !== 'PREBID') return;
+            if (!isAdminUnlocked || !auction.hasActiveAuction || auction.phase !== 'PREBID') return;
             auction.preBidSecondsLeft = 5;
             updateTimersDisplay();
             syncStateToCloud();
@@ -2109,6 +2118,7 @@
         }
 
         window.setSpeed = (s) => {
+            if (!isAdminUnlocked) return;
             simSpeed = s;
             [1, 5, 15].forEach(val => {
                 const btn = document.getElementById(`spd-${val}`);
@@ -2121,6 +2131,7 @@
         };
 
         window.clearToEmptyArena = () => {
+            if (!isAdminUnlocked) return;
             auction.hasActiveAuction = false;
             auction.phase = 'NONE';
             auction.blindBids = [];
@@ -2142,26 +2153,6 @@
             syncStateToCloud();
             renderAuctionPhaseUI();
             showToast('🧹 הזירה נוקתה בהצלחה — כעת מוצג מסך המתנה נקי ללא מכרז פעיל.', 'success');
-        };
-
-        window.toggleRegTrack = () => {
-            const track = document.querySelector('input[name="regTrack"]:checked').value;
-            const kycBox = document.getElementById('dealer-kyc-fields');
-            const pilotNote = document.getElementById('pilot-track-note');
-            const tradeFile = document.getElementById('reg-file-trade');
-            const secFile = document.getElementById('reg-file-secondary');
-
-            if (track === 'PILOT') {
-                kycBox.classList.add('hidden');
-                pilotNote.classList.remove('hidden');
-                if (tradeFile) tradeFile.required = false;
-                if (secFile) secFile.required = false;
-            } else {
-                kycBox.classList.remove('hidden');
-                pilotNote.classList.add('hidden');
-                if (tradeFile) tradeFile.required = true;
-                if (secFile) secFile.required = true;
-            }
         };
 
         window.updateEntityRequirements = () => {
@@ -2203,9 +2194,9 @@
             reader.readAsDataURL(file);
         };
 
+        // הרשמת סוחרים מורשים בלבד (ללא פיילוט + חובת 2 מסמכים)
         window.handleRegistrationSubmit = async (e) => {
             e.preventDefault();
-            const track = document.querySelector('input[name="regTrack"]:checked').value;
             const name = document.getElementById('reg-fullname').value.trim();
             const phone = document.getElementById('reg-phone').value.trim();
             const cleanPhone = normalizePhoneDigits(phone);
@@ -2225,124 +2216,72 @@
                 return;
             }
 
-            if (track === 'DEALER') {
-                const entitySelect = document.getElementById('reg-entity-type');
-                const entityType = entitySelect.value === 'LTD' ? 'חברה בע״מ' : 'עוסק מורשה';
-                const businessName = document.getElementById('reg-business-name').value.trim();
-                const taxId = document.getElementById('reg-tax-id').value.trim();
-                const tradeLicense = document.getElementById('reg-trade-license').value.trim();
+            const entitySelect = document.getElementById('reg-entity-type');
+            const entityType = entitySelect.value === 'LTD' ? 'חברה בע״מ' : 'עוסק מורשה';
+            const businessName = document.getElementById('reg-business-name').value.trim();
+            const taxId = document.getElementById('reg-tax-id').value.trim();
+            const tradeLicense = document.getElementById('reg-trade-license').value.trim();
 
-                if (!businessName || !taxId || !tradeLicense) {
-                    showToast('חובה למלא שם עסק, מספר זיהוי ומספר תו סחר בתוקף', 'warning');
-                    return;
-                }
+            if (!businessName || !taxId || !tradeLicense) {
+                showToast('חובה למלא שם עסק, מספר זיהוי ומספר תו סחר בתוקף', 'warning');
+                return;
+            }
 
-                const tradeInput = document.getElementById('reg-file-trade');
-                const secInput = document.getElementById('reg-file-secondary');
-                if (!regUploadedFiles.trade || !regUploadedFiles.secondary || !tradeInput.files.length || !secInput.files.length) {
-                    showToast('לא ניתן לשלוח פנייה של סוחר חדש ללא העלאת 2 הקבצים הנדרשים (תו סחר + ת.ז / תעודת התאגדות).', 'error');
-                    return;
-                }
+            const tradeInput = document.getElementById('reg-file-trade');
+            const secInput = document.getElementById('reg-file-secondary');
+            if (!regUploadedFiles.trade || !regUploadedFiles.secondary || !tradeInput.files.length || !secInput.files.length) {
+                showToast('לא ניתן לשלוח פנייה של סוחר חדש ללא העלאת 2 הקבצים הנדרשים (תו סחר + ת.ז / תעודת התאגדות).', 'error');
+                return;
+            }
 
-                const submitBtn = document.getElementById('reg-submit-btn');
-                submitBtn.disabled = true;
-                submitBtn.textContent = 'יוצר חשבון ושולח מסמכים...';
+            const submitBtn = document.getElementById('reg-submit-btn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'יוצר חשבון ושולח מסמכים...';
 
+            try {
+                const authEmail = phoneToAuthIdentifier(cleanPhone);
                 try {
-                    const authEmail = phoneToAuthIdentifier(cleanPhone);
-                    try {
-                        await createUserWithEmailAndPassword(fbAuth, authEmail, password);
-                    } catch (authErr) {
-                        if (authErr.code === 'auth/email-already-in-use') {
-                            showToast('מספר טלפון זה כבר רשום במערכת. עבור ללשונית "כניסת סוחרים".', 'error');
-                            submitBtn.disabled = false;
-                            submitBtn.textContent = 'שלח בקשת הצטרפות לאישור המנהל';
-                            return;
-                        }
-                        throw authErr;
+                    await createUserWithEmailAndPassword(fbAuth, authEmail, password);
+                } catch (authErr) {
+                    if (authErr.code === 'auth/email-already-in-use') {
+                        showToast('מספר טלפון זה כבר רשום במערכת. עבור ללשונית "כניסת סוחרים".', 'error');
+                        return;
                     }
-
-                    const secDocTitle = entitySelect.value === 'LTD' ? 'תעודת התאגדות' : 'תעודת זהות וספח';
-                    const newReq = {
-                        id: 'req-' + Date.now(),
-                        track: 'DEALER',
-                        name,
-                        phone,
-                        entityType,
-                        businessName,
-                        taxId,
-                        tradeLicense,
-                        docsSummary: `תו סחר #${tradeLicense} + ${secDocTitle}`,
-                        files: [
-                            { label: 'תעודת תו סחר', ...regUploadedFiles.trade },
-                            { label: secDocTitle, ...regUploadedFiles.secondary }
-                        ]
-                    };
-                    pendingDealers.unshift(newReq);
-
-                    currentUser = {
-                        id: 'PENDING',
-                        name,
-                        businessName,
-                        phone,
-                        tradeLicense,
-                        status: 'PENDING'
-                    };
-                } catch (err) {
-                    showToast('אירעה שגיאה ביצירת החשבון: ' + (err.message || 'נסה שוב'), 'error');
-                    submitBtn.disabled = false;
-                    submitBtn.textContent = 'שלח בקשת הצטרפות לאישור המנהל';
-                    return;
-                } finally {
-                    submitBtn.disabled = false;
-                    submitBtn.textContent = 'שלח בקשת הצטרפות לאישור המנהל';
+                    throw authErr;
                 }
-            } else {
-                const submitBtn = document.getElementById('reg-submit-btn');
-                submitBtn.disabled = true;
-                submitBtn.textContent = 'יוצר חשבון פיילוט...';
 
-                try {
-                    const authEmail = phoneToAuthIdentifier(cleanPhone);
-                    try {
-                        await createUserWithEmailAndPassword(fbAuth, authEmail, password);
-                    } catch (authErr) {
-                        if (authErr.code === 'auth/email-already-in-use') {
-                            showToast('מספר טלפון זה כבר רשום במערכת. עבור ללשונית "כניסת סוחרים".', 'error');
-                            return;
-                        }
-                        throw authErr;
-                    }
+                const secDocTitle = entitySelect.value === 'LTD' ? 'תעודת התאגדות' : 'תעודת זהות וספח';
+                const newReq = {
+                    id: 'req-' + Date.now(),
+                    track: 'DEALER',
+                    name,
+                    phone,
+                    entityType,
+                    businessName,
+                    taxId,
+                    tradeLicense,
+                    docsSummary: `תו סחר #${tradeLicense} + ${secDocTitle}`,
+                    files: [
+                        { label: 'תעודת תו סחר', ...regUploadedFiles.trade },
+                        { label: secDocTitle, ...regUploadedFiles.secondary }
+                    ]
+                };
+                pendingDealers.unshift(newReq);
 
-                    const newPilotReq = {
-                        id: 'req-' + Date.now(),
-                        track: 'PILOT',
-                        name,
-                        phone,
-                        entityType: 'חשבון פיילוט / בדיקה',
-                        businessName: 'בדיקת מערכת',
-                        taxId: '—',
-                        tradeLicense: 'PILOT-' + Math.floor(10 + Math.random() * 89),
-                        docsSummary: 'ללא תו סחר (חשבון בדיקת חברים)',
-                        files: []
-                    };
-                    pendingDealers.unshift(newPilotReq);
-
-                    currentUser = {
-                        id: 'PENDING',
-                        name,
-                        businessName: 'בדיקת מערכת',
-                        phone,
-                        tradeLicense: newPilotReq.tradeLicense,
-                        status: 'PENDING'
-                    };
-                } catch (err) {
-                    showToast('אירעה שגיאה ביצירת החשבון: ' + (err.message || 'נסה שוב'), 'error');
-                    return;
-                } finally {
-                    submitBtn.disabled = false;
-                    submitBtn.textContent = 'שלח בקשת הצטרפות לאישור המנהל';
-                }
+                currentUser = {
+                    id: 'PENDING',
+                    name,
+                    businessName,
+                    phone,
+                    tradeLicense,
+                    status: 'PENDING'
+                };
+            } catch (err) {
+                showToast('אירעה שגיאה ביצירת החשבון: ' + (err.message || 'נסה שוב'), 'error');
+                return;
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'שלח בקשת הצטרפות לאישור המנהל';
             }
 
             saveUserToBrowserStorage(currentUser);
@@ -2353,13 +2292,13 @@
             if (st1) { st1.textContent = 'טרם הועלה קובץ (1 מתוך 2 חובה)'; st1.className = 'text-[11px] text-rose-400 font-semibold mt-1.5'; }
             if (st2) { st2.textContent = 'טרם הועלה קובץ (2 מתוך 2 חובה)'; st2.className = 'text-[11px] text-rose-400 font-semibold mt-1.5'; }
 
-            toggleRegTrack();
             syncStateToCloud();
             showToast('החשבון נוצר והמסמכים נשלחו בהצלחה לאישור המנהל!', 'success');
             switchView('pending');
         };
 
         window.openAdminUploadedFile = (reqId, fileIdx) => {
+            if (!isAdminUnlocked) return;
             const req = pendingDealers.find(p => p.id === reqId);
             if (!req || !req.files || !req.files[fileIdx]) {
                 showToast('הקובץ אינו זמין לתצוגה', 'warning');
@@ -2383,7 +2322,6 @@
             modal.classList.remove('hidden');
         };
 
-        // כניסה חינמית ב-0 ₪ עם טלפון + סיסמה אישית דרך Firebase Auth
         window.handlePhonePasswordLogin = async (e) => {
             e.preventDefault();
             const rawPhone = document.getElementById('login-phone-input').value.trim();
@@ -2405,7 +2343,27 @@
 
             try {
                 const authEmail = phoneToAuthIdentifier(cleanPhone);
-                await signInWithEmailAndPassword(fbAuth, authEmail, password);
+                const cred = await signInWithEmailAndPassword(fbAuth, authEmail, password);
+                const isOwner = verifyOwnerPrivilege(cred.user);
+
+                if (isOwner) {
+                    const adminUser = approvedDealers.find(d => d.id === '1001') || {
+                        id: '1001',
+                        name: 'איתי פוזיצקי',
+                        businessName: 'BiDealer הנהלה',
+                        phone: '052-7722777',
+                        tradeLicense: 'MAIN-01',
+                        status: 'ACTIVE'
+                    };
+                    currentUser = { ...adminUser };
+                    saveUserToBrowserStorage(currentUser);
+                    document.getElementById('login-password-input').value = '';
+                    playTone('bid');
+                    showToast('שלום איתי! אומתת כמנהל ראשי של BiDealer.', 'success');
+                    switchView('arena');
+                    renderAuctionPhaseUI();
+                    return;
+                }
 
                 const matchedApproved = approvedDealers.find(d => normalizePhoneDigits(d.phone) === cleanPhone);
                 const matchedPending = pendingDealers.find(p => normalizePhoneDigits(p.phone) === cleanPhone);
@@ -2449,47 +2407,16 @@
 
         window.logoutUser = async () => {
             try { await signOut(fbAuth); } catch (e) {}
+            isAdminUnlocked = false;
             currentUser = null;
             saveUserToBrowserStorage(null);
+            updateAdminVisibilityUI();
             showToast('התנתקת מהמערכת.', 'info');
             switchView('guest');
         };
 
-        window.unlockAdmin = () => {
-            const phone = normalizePhoneDigits(document.getElementById('admin-phone-input').value);
-            const pin = document.getElementById('admin-pin-input').value.trim();
-            if ((phone !== '0527722277' && phone !== '0527722777') || pin !== '1234') {
-                showToast('גישה נדחתה! אימות מנהל ראשי נכשל.', 'error');
-                return;
-            }
-            isAdminUnlocked = true;
-
-            const adminUser = approvedDealers.find(d => d.id === '1001') || {
-                id: '1001',
-                name: 'איתי פוזיצקי',
-                businessName: 'BiDealer הנהלה',
-                phone: '052-7722777',
-                tradeLicense: 'MAIN-01',
-                status: 'ACTIVE'
-            };
-            currentUser = { ...adminUser };
-            saveUserToBrowserStorage(currentUser);
-
-            document.getElementById('admin-lock-screen').classList.add('hidden');
-            document.getElementById('admin-dashboard').classList.remove('hidden');
-            updateAdminVisibilityUI();
-            renderAdminLists();
-            showToast('אומתת כמנהל ראשי (איתי פוזיצקי)', 'success');
-        };
-
-        window.lockAdmin = () => {
-            isAdminUnlocked = false;
-            document.getElementById('admin-dashboard').classList.add('hidden');
-            document.getElementById('admin-lock-screen').classList.remove('hidden');
-            updateAdminVisibilityUI();
-        };
-
         function renderAdminLists() {
+            if (!isAdminUnlocked) return;
             document.getElementById('pending-count-badge').textContent = pendingDealers.length;
             const pendingEl = document.getElementById('pending-dealers-list');
             if (pendingDealers.length === 0) {
@@ -2633,6 +2560,7 @@
         }
 
         window.setDealStage = (stage) => {
+            if (!isAdminUnlocked) return;
             auction.dealStage = stage;
             syncStateToCloud();
             renderAdminWaterfallPanel();
@@ -2640,7 +2568,7 @@
         };
 
         window.forfeitWinnerAndCascade = () => {
-            if (!auction.waterfallQueue || auction.waterfallQueue.length === 0) return;
+            if (!isAdminUnlocked || !auction.waterfallQueue || auction.waterfallQueue.length === 0) return;
             const defaulter = auction.waterfallQueue[auction.activeWinnerIndex];
             if (!defaulter) return;
 
@@ -2671,6 +2599,7 @@
         };
 
         window.grantCommitteeLastChance = (dealerId) => {
+            if (!isAdminUnlocked) return;
             const d = approvedDealers.find(x => x.id === dealerId);
             if (!d) return;
             const fine = Math.round((d.cancelledBid || 100000) * 0.10);
@@ -2686,6 +2615,7 @@
         };
 
         window.approvePendingDealer = (reqId) => {
+            if (!isAdminUnlocked) return;
             const idx = pendingDealers.findIndex(p => p.id === reqId);
             if (idx === -1) return;
             const req = pendingDealers.splice(idx, 1)[0];
@@ -2708,6 +2638,7 @@
         };
 
         window.rejectPendingDealer = (reqId) => {
+            if (!isAdminUnlocked) return;
             pendingDealers = pendingDealers.filter(p => p.id !== reqId);
             syncStateToCloud();
             renderAdminLists();
@@ -2715,17 +2646,20 @@
         };
 
         window.deleteAllPilotUsers = () => {
-            const before = approvedDealers.length;
+            if (!isAdminUnlocked) return;
+            const beforeApproved = approvedDealers.length;
+            const beforePending = pendingDealers.length;
             approvedDealers = approvedDealers.filter(d => !d.isPilot);
             pendingDealers = pendingDealers.filter(p => p.track !== 'PILOT');
-            const removed = before - approvedDealers.length;
+            const removed = (beforeApproved - approvedDealers.length) + (beforePending - pendingDealers.length);
             syncStateToCloud();
             renderAdminLists();
-            showToast(`🧹 נוקו כל חשבונות הפיילוט מהמערכת (${removed} משתמשי בדיקה הוסרו).`, 'success');
+            showToast(`🧹 נוקו כל שאריות הפיילוט מהמערכת (${removed} רשומות הוסרו).`, 'success');
         };
 
         window.publishNewAuction = (e) => {
             e.preventDefault();
+            if (!isAdminUnlocked) return;
             const title = document.getElementById('new-car-title').value.trim();
             const plate = document.getElementById('new-car-plate').value.trim();
             const hand = document.getElementById('new-car-hand').value.trim();
@@ -2819,12 +2753,11 @@
             return new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
         }
 
-        // אתחול: בדיקה אם הסוחר כבר שמור בקוקיז / LocalStorage של הדפדפן
         generateHomeScreenAppIcon();
         const savedUser = loadUserFromBrowserStorage();
         if (savedUser) {
             currentUser = savedUser;
-            if (currentUser.status === 'PENDING') {
+            if (currentUser.status === 'PENDING' && !isAdminUnlocked) {
                 switchView('pending');
             } else {
                 switchView('arena');
