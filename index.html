@@ -128,7 +128,7 @@
                     <div class="flex items-center gap-2 mt-1">
                         <p class="text-[11px] sm:text-xs text-slate-400 font-medium">זירת המכרזים הסגורה לסוחרים</p>
                         <span id="firebase-sync-badge" class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold">
-                            ● מחובר
+                            ● זמן אמת מסונכרן
                         </span>
                     </div>
                 </div>
@@ -155,16 +155,11 @@
             </nav>
         </div>
 
-        <!-- Admin-Only Simulation & Testing Bar (Visible ONLY when Admin UID is authenticated) -->
+        <!-- Admin-Only Live Arena Control Bar (Visible ONLY when Admin UID is authenticated) -->
         <div id="admin-sim-bar" class="hidden bg-obsidian-950/95 border-t border-slate-800/80 px-3 sm:px-6 py-2">
             <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs">
                 <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                     <span class="text-gold-400 font-bold">⚡ כלי ניהול זירה:</span>
-                    <div class="inline-flex rounded-lg bg-obsidian-900 p-0.5 border border-slate-800">
-                        <button onclick="setSpeed(1)" id="spd-1" class="spd-btn px-2 py-0.5 rounded bg-gold-400 text-obsidian-950 font-bold">1x</button>
-                        <button onclick="setSpeed(5)" id="spd-5" class="spd-btn px-2 py-0.5 rounded text-slate-300 hover:text-white">5x</button>
-                        <button onclick="setSpeed(15)" id="spd-15" class="spd-btn px-2 py-0.5 rounded text-slate-300 hover:text-white">15x</button>
-                    </div>
                     <button onclick="jumpToEndOfPreBid()" class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30 hover:bg-sky-500/25 font-semibold transition">
                         ⏩ קפוץ ל-5 שנ׳ לפני פתיחה
                     </button>
@@ -542,7 +537,7 @@
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                     <div class="lg:col-span-7 space-y-6">
                         <div class="obsidian-card rounded-3xl p-4 sm:p-5 space-y-3">
-                            <!-- Clean Main Photo with Fullscreen Zoom Button (No AS IS badge overlay) -->
+                            <!-- Clean Main Photo with Fullscreen Zoom Button -->
                             <div onclick="openPhotoLightbox(currentGalleryIndex)" title="לחץ להגדלה וזום"
                                 class="group relative rounded-2xl overflow-hidden bg-obsidian-950 aspect-[16/10] border border-slate-800 cursor-zoom-in">
                                 <img id="main-car-photo" src=""
@@ -554,7 +549,7 @@
                                     <span>הגדל / זום (<span id="gallery-counter-badge">1/1</span>)</span>
                                 </button>
                             </div>
-                            <!-- Dynamic Thumbnails Grid (Only renders exact count of uploaded photos, zero empty boxes) -->
+                            <!-- Dynamic Thumbnails Grid (Only renders exact count of uploaded photos) -->
                             <div id="car-thumbnails" class="grid gap-2"></div>
                         </div>
 
@@ -688,7 +683,7 @@
 
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                     
-                    <!-- Create New Auction Form WITH AUTO-FORMATTING, SEPARATE HAND/ORIGIN, UP TO 15 PHOTOS & DOCS (6 cols) -->
+                    <!-- Create New Auction Form (6 cols) -->
                     <div class="lg:col-span-6 obsidian-card rounded-3xl p-5 sm:p-6 space-y-4">
                         <h3 class="text-lg font-black text-gold-400 border-b border-slate-800 pb-3">
                             🚗 פתיחת מכרז חדש לזירה (כולל תמונות ומסמכים)
@@ -844,7 +839,6 @@
 
     <!-- ==================== MODAL: FULLSCREEN PHOTO LIGHTBOX WITH ZOOM ==================== -->
     <div id="photo-lightbox-modal" class="hidden fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex flex-col select-none">
-        <!-- Top Controls Bar -->
         <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800/80 bg-obsidian-950/90 z-10">
             <div class="flex items-center gap-2">
                 <span id="lightbox-counter" class="text-xs sm:text-sm font-black text-gold-400 px-3 py-1 rounded-full bg-gold-400/15 border border-gold-400/30">1 / 1</span>
@@ -859,13 +853,11 @@
             </div>
         </div>
 
-        <!-- Zoomable Image Viewport -->
         <div id="lightbox-viewport" onwheel="handleLightboxWheel(event)"
             class="flex-1 overflow-auto flex items-center justify-center relative p-3 sm:p-6">
             <img id="lightbox-img" src="" onclick="toggleQuickPhotoZoom()" alt="תצוגה מוגדלת"
                 class="max-h-[82vh] max-w-[94vw] object-contain transition-transform duration-200 origin-center cursor-zoom-in rounded-xl" />
 
-            <!-- Prev / Next Arrows -->
             <button type="button" onclick="stepPhotoLightbox(-1)" id="lightbox-prev-btn"
                 class="fixed right-3 sm:right-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-obsidian-950/90 border border-gold-400/50 text-gold-400 font-black text-xl flex items-center justify-center hover:bg-gold-400 hover:text-obsidian-950 transition shadow-xl">
                 ›
@@ -1039,7 +1031,7 @@
         </div>
     </div>
 
-    <!-- ==================== FIREBASE REALTIME CLOUD SYNC + UID-LOCKED ADMIN ENGINE ==================== -->
+    <!-- ==================== FIREBASE REALTIME SERVER-CLOCK SYNC ENGINE ==================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import {
@@ -1075,7 +1067,16 @@
 
         const SESSION_COOKIE_KEY = 'bidealer_saved_dealer_v2';
 
-        // עיצוב אוטומטי של מספר רישוי ישראלי (8 ספרות: 317-82-704 | 7 ספרות: 58-400-34)
+        // סנכרון מדויק מול שעון השרת של Google (Server Time Offset)
+        let serverTimeOffsetMs = 0;
+        onValue(ref(fbDb, '.info/serverTimeOffset'), (snap) => {
+            serverTimeOffsetMs = Number(snap.val() || 0);
+        });
+
+        function getTrueServerNow() {
+            return Date.now() + serverTimeOffsetMs;
+        }
+
         function formatIsraeliPlate(raw) {
             const digits = String(raw || '').replace(/[^0-9]/g, '');
             if (digits.length === 8) {
@@ -1087,7 +1088,6 @@
             return String(raw || '').trim();
         }
 
-        // עיצוב אוטומטי של תוקף טסט (0727 -> 07/27)
         function formatTestExpiry(raw) {
             const clean = String(raw || '').trim();
             const digits = clean.replace(/[^0-9]/g, '');
@@ -1100,7 +1100,6 @@
             return clean;
         }
 
-        // עיצוב אוטומטי של קילומטראז׳ עם פסיקים (27700 -> 27,700 ק״מ)
         function formatMileage(raw) {
             const clean = String(raw || '').trim();
             const digits = clean.replace(/[^0-9]/g, '');
@@ -1120,12 +1119,10 @@
         }
 
         let soundEnabled = true;
-        let simSpeed = 1;
         let activeViewers = 1;
         let deferredInstallPrompt = null;
         let incrementOverlayTimeout = null;
-        let autoResetAfterEndTimeout = null;
-        let isConcludingAuction = false;
+        let isTransitioningStage = false;
         let lastWholeSecondPlayed = -1;
         let isApplyingRemoteState = false;
         let isAdminUnlocked = false;
@@ -1134,7 +1131,6 @@
         let draftAuctionDocs = [];
         let currentView = 'guest';
 
-        // מצב גלריה וזום תמונות ומסמכים
         window.currentGalleryIndex = 0;
         let lightboxZoomScale = 1;
         let docZoomScale = 1;
@@ -1162,16 +1158,17 @@
             docs: []
         };
 
+        // השעון מנוהל כעת באמצעות חותמות זמן אבסולוטיות של השרת (phaseEndsAt)
         let auction = {
             hasActiveAuction: false,
             phase: 'NONE',
-            preBidSecondsLeft: 600,
+            phaseEndsAt: 0,
+            endedAt: 0,
             hiddenReserveFloor: 0,
             blindBids: [],
             openedByReserve: false,
             liveBidsCountAfterOpen: 0,
             liveStep: 1,
-            liveSecondsLeft: 50,
             currentPrice: 0,
             leaderId: null,
             leaderLabel: '',
@@ -1197,7 +1194,86 @@
 
         let dealerRecords = {};
 
-        // כיווץ חכם של תמונות רכב כדי שייטענו מהר ויישמרו חלק ב-Firebase גם כשמעלים 15 תמונות
+        // חישוב מדויק של השניות שנותרו לפי שעון השרת (לא תלוי בהקפאת האפליקציה בטלפון)
+        function getRemainingSecondsFromServer() {
+            if (!auction.hasActiveAuction || !auction.phaseEndsAt) return 0;
+            return Math.max(0, (auction.phaseEndsAt - getTrueServerNow()) / 1000);
+        }
+
+        // הדבקת מעבר שלבים אם המשתמש חזר לאפליקציה אחרי שהזמן עבר ברקע
+        function catchUpMissedStageTransitions() {
+            if (!auction.hasActiveAuction || isTransitioningStage) return;
+            const now = getTrueServerNow();
+
+            if ((auction.phase === 'WON' || auction.phase === 'CANCELLED') && auction.endedAt && (now - auction.endedAt >= 8000)) {
+                auction.hasActiveAuction = false;
+                auction.phase = 'NONE';
+                syncStateToCloud();
+                renderAuctionPhaseUI();
+                return;
+            }
+
+            if (!auction.phaseEndsAt || now < auction.phaseEndsAt) return;
+
+            isTransitioningStage = true;
+            try {
+                let safetyCounter = 0;
+                while (auction.hasActiveAuction && auction.phaseEndsAt && getTrueServerNow() >= auction.phaseEndsAt && safetyCounter < 10) {
+                    safetyCounter++;
+                    const expiredAt = auction.phaseEndsAt;
+
+                    if (auction.phase === 'PREBID') {
+                        startLiveAuctionFromPreBids(expiredAt);
+                    } else if (auction.phase === 'LIVE') {
+                        if (auction.liveStep < 6) {
+                            const prevInc = LIVE_STAGES[auction.liveStep].increment;
+                            auction.liveStep++;
+                            const newInc = LIVE_STAGES[auction.liveStep].increment;
+                            auction.phaseEndsAt = expiredAt + (LIVE_STAGES[auction.liveStep].duration * 1000);
+                            lastWholeSecondPlayed = -1;
+
+                            if (getTrueServerNow() < auction.phaseEndsAt) {
+                                if (newInc < prevInc) {
+                                    playTone('drop');
+                                    triggerBigIncrementDropAlert(newInc);
+                                } else {
+                                    playTone('stage');
+                                }
+                            }
+                            syncStateToCloud();
+                            renderAuctionPhaseUI();
+                        } else {
+                            concludeAuction();
+                            break;
+                        }
+                    } else {
+                        break;
+                    }
+                }
+            } finally {
+                isTransitioningStage = false;
+            }
+        }
+
+        // האזנה לחזרה לאפליקציה מהרקע (Safari / iPhone PWA / Chrome)
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                catchUpMissedStageTransitions();
+                renderAuctionPhaseUI();
+                updateTimersDisplay();
+            }
+        });
+        window.addEventListener('pageshow', () => {
+            catchUpMissedStageTransitions();
+            renderAuctionPhaseUI();
+            updateTimersDisplay();
+        });
+        window.addEventListener('focus', () => {
+            catchUpMissedStageTransitions();
+            renderAuctionPhaseUI();
+            updateTimersDisplay();
+        });
+
         function compressImageFile(file, maxWidth = 960, quality = 0.72) {
             return new Promise((resolve) => {
                 const reader = new FileReader();
@@ -1232,7 +1308,6 @@
             });
         }
 
-        // העלאת תמונות רכב בטופס המנהל (עד 15 תמונות, תומך בהוספה במספר נגלות)
         window.handleAuctionPhotosUpload = async (input) => {
             const files = Array.from(input.files || []);
             if (files.length === 0) return;
@@ -1292,7 +1367,6 @@
             renderDraftAuctionPhotosPreview();
         };
 
-        // העלאת מסמכי רכב
         window.handleAuctionDocsUpload = async (input) => {
             const files = Array.from(input.files || []);
             if (files.length === 0) return;
@@ -1530,7 +1604,7 @@
                     vehicleData,
                     auction: {
                         ...auction,
-                        updatedAt: Date.now()
+                        updatedAt: getTrueServerNow()
                     },
                     pendingDealers,
                     approvedDealers,
@@ -1588,16 +1662,18 @@
                         if (currentView === 'pending') switchView('arena');
                     }
                 }
-
-                renderVehicleDetails();
-                renderAuctionPhaseUI();
-                renderLiveFeed();
-                if (currentView === 'profile') renderProfileView();
-                if (isAdminUnlocked && !document.getElementById('admin-dashboard').classList.contains('hidden')) {
-                    renderAdminLists();
-                }
             } finally {
                 isApplyingRemoteState = false;
+            }
+
+            // בדיקה מיידית אם השלב או המכרז כבר הסתיימו בזמן שהמשתמש היה מחוץ לאפליקציה
+            catchUpMissedStageTransitions();
+            renderVehicleDetails();
+            renderAuctionPhaseUI();
+            renderLiveFeed();
+            if (currentView === 'profile') renderProfileView();
+            if (isAdminUnlocked && !document.getElementById('admin-dashboard').classList.contains('hidden')) {
+                renderAdminLists();
             }
         });
 
@@ -1624,6 +1700,7 @@
                 } else {
                     renderNavBar();
                 }
+                catchUpMissedStageTransitions();
                 renderAuctionPhaseUI();
                 if (currentView === 'admin') renderAdminLists();
                 return;
@@ -1637,6 +1714,7 @@
                     currentUser = { ...matchedApproved };
                     saveUserToBrowserStorage(currentUser);
                     if (currentView === 'guest' || currentView === 'pending') switchView('arena');
+                    catchUpMissedStageTransitions();
                     renderAuctionPhaseUI();
                 } else if (matchedPending) {
                     currentUser = {
@@ -1873,10 +1951,11 @@
             auction.hiddenReserveFloor = newFloor;
             auction.currentPrice = newFloor;
 
+            const now = getTrueServerNow();
             if (auction.phase === 'PREBID') {
-                auction.preBidSecondsLeft = 600;
+                auction.phaseEndsAt = now + (600 * 1000);
             } else if (auction.phase === 'LIVE') {
-                auction.liveSecondsLeft = LIVE_STAGES[auction.liveStep].duration;
+                auction.phaseEndsAt = now + (LIVE_STAGES[auction.liveStep].duration * 1000);
                 lastWholeSecondPlayed = -1;
             }
 
@@ -2119,16 +2198,17 @@
 
         window.jumpToEndOfPreBid = () => {
             if (!isAdminUnlocked || !auction.hasActiveAuction || auction.phase !== 'PREBID') return;
-            auction.preBidSecondsLeft = 5;
+            auction.phaseEndsAt = getTrueServerNow() + 5000;
             updateTimersDisplay();
             syncStateToCloud();
-            showToast('קפצנו ל-5 שניות לפני פתיחת הזירה החיה!', 'info');
+            showToast('קפצנו ל-5 שניות לפני פתיחת הזירה החיה (מסונכרן לכולם)!', 'info');
         };
 
-        function startLiveAuctionFromPreBids() {
+        function startLiveAuctionFromPreBids(baseTimestamp = null) {
+            const startTime = baseTimestamp || getTrueServerNow();
             auction.phase = 'LIVE';
             auction.liveStep = 1;
-            auction.liveSecondsLeft = LIVE_STAGES[1].duration;
+            auction.phaseEndsAt = startTime + (LIVE_STAGES[1].duration * 1000);
             lastWholeSecondPlayed = -1;
 
             const sortedBlind = [...auction.blindBids].sort((a, b) => b.amount - a.amount);
@@ -2146,7 +2226,9 @@
                     note: 'הצעה פותחת (טרום-מכרז)',
                     time: getNowTime()
                 });
-                showToast(`🔥 הזירה נפתחה! ההצעה הפותחת הגבוהה: ${formatILS(auction.currentPrice)} (סוחר #${highestBlind.dealerId})`, 'success');
+                if (getTrueServerNow() < auction.phaseEndsAt) {
+                    showToast(`🔥 הזירה נפתחה! ההצעה הפותחת הגבוהה: ${formatILS(auction.currentPrice)} (סוחר #${highestBlind.dealerId})`, 'success');
+                }
             } else {
                 auction.openedByReserve = true;
                 auction.liveBidsCountAfterOpen = 0;
@@ -2159,10 +2241,14 @@
                     note: 'מחיר פתיחת זירה',
                     time: getNowTime()
                 });
-                showToast(`🔥 הזירה החיה נפתחה במחיר ${formatILS(auction.currentPrice)}!`, 'info');
+                if (getTrueServerNow() < auction.phaseEndsAt) {
+                    showToast(`🔥 הזירה החיה נפתחה במחיר ${formatILS(auction.currentPrice)}!`, 'info');
+                }
             }
 
-            playTone('stage');
+            if (getTrueServerNow() < auction.phaseEndsAt) {
+                playTone('stage');
+            }
             syncStateToCloud();
             renderAuctionPhaseUI();
             renderLiveFeed();
@@ -2191,7 +2277,8 @@
             auction.currentPrice += inc;
             auction.leaderId = currentUser.id;
             auction.leaderLabel = `סוחר #${currentUser.id} (אתה)`;
-            auction.liveSecondsLeft = getCurrentResetSeconds();
+            // איפוס השעון בשרת ל-50/30/20/10 שניות מרגע הלחיצה
+            auction.phaseEndsAt = getTrueServerNow() + (getCurrentResetSeconds() * 1000);
             auction.liveBidsCountAfterOpen++;
             lastWholeSecondPlayed = -1;
 
@@ -2210,100 +2297,104 @@
             renderLiveFeed();
         };
 
-        let lastFrameTime = performance.now();
+        // לולאת סנכרון חיה מול חותמת הזמן של השרת (50ms)
         setInterval(() => {
-            const now = performance.now();
-            const dt = ((now - lastFrameTime) / 1000) * simSpeed;
-            lastFrameTime = now;
+            if (!auction.hasActiveAuction) return;
 
-            if (!auction.hasActiveAuction || isConcludingAuction) return;
+            if (auction.phase === 'WON' || auction.phase === 'CANCELLED') {
+                if (auction.endedAt && (getTrueServerNow() - auction.endedAt >= 8000)) {
+                    auction.hasActiveAuction = false;
+                    auction.phase = 'NONE';
+                    syncStateToCloud();
+                    renderAuctionPhaseUI();
+                }
+                return;
+            }
+
+            if (isTransitioningStage) return;
+
+            const remainingSec = getRemainingSecondsFromServer();
 
             if (auction.phase === 'PREBID') {
-                const prevWhole = Math.ceil(auction.preBidSecondsLeft);
-                auction.preBidSecondsLeft = Math.max(0, auction.preBidSecondsLeft - dt);
-                const currWhole = Math.ceil(auction.preBidSecondsLeft);
-                if (currWhole !== prevWhole && currWhole <= 5 && currWhole > 0) {
+                const wholeSec = Math.ceil(remainingSec);
+                if (wholeSec !== lastWholeSecondPlayed && wholeSec <= 5 && wholeSec > 0) {
+                    lastWholeSecondPlayed = wholeSec;
                     playTone('tick');
                 }
                 updateTimersDisplay();
-                if (auction.preBidSecondsLeft <= 0) {
-                    startLiveAuctionFromPreBids();
+                if (remainingSec <= 0) {
+                    isTransitioningStage = true;
+                    try {
+                        startLiveAuctionFromPreBids(auction.phaseEndsAt);
+                    } finally {
+                        isTransitioningStage = false;
+                    }
                 }
             } else if (auction.phase === 'LIVE') {
-                auction.liveSecondsLeft = Math.max(0, auction.liveSecondsLeft - dt);
-                const wholeSec = Math.ceil(auction.liveSecondsLeft);
-
+                const wholeSec = Math.ceil(remainingSec);
                 if (auction.liveStep === 6 && wholeSec <= 10 && wholeSec > 0 && wholeSec !== lastWholeSecondPlayed) {
                     lastWholeSecondPlayed = wholeSec;
                     playTone('tick');
                 }
                 updateTimersDisplay();
 
-                if (auction.liveSecondsLeft <= 0) {
-                    if (auction.liveStep < 6) {
-                        const prevInc = LIVE_STAGES[auction.liveStep].increment;
-                        auction.liveStep++;
-                        const newInc = LIVE_STAGES[auction.liveStep].increment;
-                        auction.liveSecondsLeft = getCurrentResetSeconds();
-                        lastWholeSecondPlayed = -1;
+                if (remainingSec <= 0) {
+                    isTransitioningStage = true;
+                    try {
+                        if (auction.liveStep < 6) {
+                            const prevInc = LIVE_STAGES[auction.liveStep].increment;
+                            const expiredAt = auction.phaseEndsAt;
+                            auction.liveStep++;
+                            const newInc = LIVE_STAGES[auction.liveStep].increment;
+                            auction.phaseEndsAt = expiredAt + (getCurrentResetSeconds() * 1000);
+                            lastWholeSecondPlayed = -1;
 
-                        if (newInc < prevInc) {
-                            playTone('drop');
-                            triggerBigIncrementDropAlert(newInc);
+                            if (newInc < prevInc) {
+                                playTone('drop');
+                                triggerBigIncrementDropAlert(newInc);
+                            } else {
+                                playTone('stage');
+                            }
+                            syncStateToCloud();
+                            renderAuctionPhaseUI();
                         } else {
-                            playTone('stage');
+                            concludeAuction();
                         }
-                        syncStateToCloud();
-                        renderAuctionPhaseUI();
-                    } else {
-                        concludeAuction();
+                    } finally {
+                        isTransitioningStage = false;
                     }
                 }
             }
         }, 50);
 
         function concludeAuction() {
-            if (isConcludingAuction) return;
-            isConcludingAuction = true;
-            try {
-                if (auction.openedByReserve && auction.liveBidsCountAfterOpen === 0) {
-                    auction.phase = 'CANCELLED';
-                    auction.liveSecondsLeft = 0;
-                    syncStateToCloud();
-                    showToast('🛑 המכרז בוטל אוטומטית — מחיר הרף התחתון לא הושג.', 'error');
-                    renderAuctionPhaseUI();
-                } else {
-                    auction.phase = 'WON';
-                    auction.liveSecondsLeft = 0;
-                    auction.dealStage = 'AWAITING_DEPOSIT';
-                    buildWaterfallRanking();
+            const now = getTrueServerNow();
+            if (auction.openedByReserve && auction.liveBidsCountAfterOpen === 0) {
+                auction.phase = 'CANCELLED';
+                auction.phaseEndsAt = 0;
+                auction.endedAt = now;
+                syncStateToCloud();
+                showToast('🛑 המכרז בוטל אוטומטית — מחיר הרף התחתון לא הושג.', 'error');
+                renderAuctionPhaseUI();
+            } else {
+                auction.phase = 'WON';
+                auction.phaseEndsAt = 0;
+                auction.endedAt = now;
+                auction.dealStage = 'AWAITING_DEPOSIT';
+                buildWaterfallRanking();
 
-                    const winner = auction.waterfallQueue[0];
-                    if (winner) {
-                        recordDealerWin(winner.dealerId, vehicleData.lotId, vehicleData.title, winner.amount, winner.tradeLicense);
-                    }
-
-                    playTone('win');
-                    syncStateToCloud();
-                    showToast(`🏆 המכרז הסתיים! הזוכה: סוחר #${auction.leaderId} במחיר ${formatILS(auction.currentPrice)}`, 'success');
-                    renderAuctionPhaseUI();
-                    if (isAdminUnlocked && !document.getElementById('admin-dashboard').classList.contains('hidden')) {
-                        renderAdminLists();
-                    }
+                const winner = auction.waterfallQueue[0];
+                if (winner) {
+                    recordDealerWin(winner.dealerId, vehicleData.lotId, vehicleData.title, winner.amount, winner.tradeLicense);
                 }
 
-                // החזרת הזירה למסך נקי ללא מכרז פעיל לאחר 8 שניות (הזכייה נשמרת באזור האישי ובלוח הבקרה)
-                if (autoResetAfterEndTimeout) clearTimeout(autoResetAfterEndTimeout);
-                autoResetAfterEndTimeout = setTimeout(() => {
-                    if (auction.phase === 'WON' || auction.phase === 'CANCELLED') {
-                        auction.hasActiveAuction = false;
-                        auction.phase = 'NONE';
-                        syncStateToCloud();
-                        renderAuctionPhaseUI();
-                    }
-                }, 8000);
-            } finally {
-                setTimeout(() => { isConcludingAuction = false; }, 1000);
+                playTone('win');
+                syncStateToCloud();
+                showToast(`🏆 המכרז הסתיים! הזוכה: סוחר #${auction.leaderId} במחיר ${formatILS(auction.currentPrice)}`, 'success');
+                renderAuctionPhaseUI();
+                if (isAdminUnlocked && !document.getElementById('admin-dashboard').classList.contains('hidden')) {
+                    renderAdminLists();
+                }
             }
         }
 
@@ -2487,8 +2578,10 @@
 
         function updateTimersDisplay() {
             if (!auction.hasActiveAuction) return;
+            const remainingSec = getRemainingSecondsFromServer();
+
             if (auction.phase === 'PREBID') {
-                const totalSec = Math.ceil(auction.preBidSecondsLeft);
+                const totalSec = Math.ceil(remainingSec);
                 const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
                 const s = String(totalSec % 60).padStart(2, '0');
                 document.getElementById('prebid-timer').textContent = `${m}:${s}`;
@@ -2496,12 +2589,12 @@
                 const timerEl = document.getElementById('live-timer');
                 const stageCfg = LIVE_STAGES[auction.liveStep];
                 if (stageCfg.centiseconds) {
-                    const clamped = Math.max(0, auction.liveSecondsLeft);
+                    const clamped = Math.max(0, remainingSec);
                     const secs = Math.floor(clamped);
                     const centis = Math.floor((clamped - secs) * 100);
                     timerEl.textContent = `${String(secs).padStart(2, '0')}.${String(centis).padStart(2, '0')}`;
                 } else {
-                    timerEl.textContent = String(Math.ceil(auction.liveSecondsLeft)).padStart(2, '0');
+                    timerEl.textContent = String(Math.ceil(remainingSec)).padStart(2, '0');
                 }
             }
         }
@@ -2573,24 +2666,12 @@
             }
         }
 
-        window.setSpeed = (s) => {
-            if (!isAdminUnlocked) return;
-            simSpeed = s;
-            [1, 5, 15].forEach(val => {
-                const btn = document.getElementById(`spd-${val}`);
-                if (!btn) return;
-                btn.className = val === s
-                    ? 'spd-btn px-2 py-0.5 rounded bg-gold-400 text-obsidian-950 font-bold'
-                    : 'spd-btn px-2 py-0.5 rounded text-slate-300 hover:text-white';
-            });
-            showToast(`מהירות שעון הוגדרה ל-${s}x`, 'info');
-        };
-
         window.clearToEmptyArena = () => {
             if (!isAdminUnlocked) return;
-            if (autoResetAfterEndTimeout) clearTimeout(autoResetAfterEndTimeout);
             auction.hasActiveAuction = false;
             auction.phase = 'NONE';
+            auction.phaseEndsAt = 0;
+            auction.endedAt = 0;
             auction.blindBids = [];
             auction.liveHistory = [];
             auction.waterfallQueue = [];
@@ -2817,6 +2898,7 @@
                     playTone('bid');
                     showToast('שלום איתי! אומתת כמנהל ראשי של BiDealer.', 'success');
                     switchView('arena');
+                    catchUpMissedStageTransitions();
                     renderAuctionPhaseUI();
                     return;
                 }
@@ -2831,6 +2913,7 @@
                     playTone('bid');
                     showToast(`ברוך הבא, ${currentUser.name} (#${currentUser.id})`, 'success');
                     switchView('arena');
+                    catchUpMissedStageTransitions();
                     renderAuctionPhaseUI();
                 } else if (matchedPending) {
                     currentUser = {
@@ -3116,8 +3199,7 @@
         window.publishNewAuction = (e) => {
             e.preventDefault();
             if (!isAdminUnlocked) return;
-            if (autoResetAfterEndTimeout) clearTimeout(autoResetAfterEndTimeout);
-            isConcludingAuction = false;
+            isTransitioningStage = false;
 
             const title = document.getElementById('new-car-title').value.trim();
             const rawPlate = document.getElementById('new-car-plate').value.trim();
@@ -3165,16 +3247,17 @@
                 docs: finalDocs
             };
 
+            const now = getTrueServerNow();
             auction = {
                 hasActiveAuction: true,
                 phase: 'PREBID',
-                preBidSecondsLeft: 600,
+                phaseEndsAt: now + (600 * 1000), // 10 דקות בדיוק לפי שעון השרת האבסולוטי
+                endedAt: 0,
                 hiddenReserveFloor: reservePrice,
                 blindBids: [],
                 openedByReserve: false,
                 liveBidsCountAfterOpen: 0,
                 liveStep: 1,
-                liveSecondsLeft: LIVE_STAGES[1].duration,
                 currentPrice: reservePrice,
                 leaderId: null,
                 leaderLabel: 'הצעת פתיחה ראשונית',
@@ -3201,7 +3284,7 @@
             renderAuctionPhaseUI();
             renderLiveFeed();
             switchView('arena');
-            showToast('🚀 המכרז החדש עלה לאוויר עם כל התמונות והמסמכים!', 'success');
+            showToast('🚀 המכרז החדש עלה לאוויר! השעון מסונכרן בזמן אמת מול השרת.', 'success');
         };
 
         window.openTermsModal = () => document.getElementById('terms-modal').classList.remove('hidden');
