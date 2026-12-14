@@ -395,7 +395,7 @@
         <!-- ================================================================ -->
         <section id="view-arena" class="hidden space-y-6">
 
-            <!-- EMPTY ARENA STATE (SHOWN BY DEFAULT WHEN NO LIVE AUCTION IS PUBLISHED) -->
+            <!-- EMPTY ARENA STATE -->
             <div id="empty-arena-state" class="max-w-2xl mx-auto py-6 sm:py-12">
                 <div class="obsidian-card rounded-3xl p-7 sm:p-10 text-center space-y-6 border border-gold-400/30">
                     <div class="w-20 h-20 rounded-3xl bg-gold-400/10 border border-gold-400/35 flex items-center justify-center mx-auto text-4xl">
@@ -546,12 +546,12 @@
                             <div class="relative rounded-2xl overflow-hidden bg-obsidian-950 aspect-[16/10] border border-slate-800">
                                 <img id="main-car-photo" src=""
                                      onerror="this.src='https://placehold.co/900x560/0F131C/FBBF24?text=BiDealer+Vehicle'"
-                                     alt="תמונת הרכב" class="w-full h-full object-cover">
+                                     alt="תמונת הרכב" class="w-full h-full object-contain sm:object-cover">
                                 <div class="absolute bottom-3 right-3 bg-obsidian-950/85 backdrop-blur-md px-3 py-1.5 rounded-xl border border-gold-400/30 text-xs font-bold text-gold-400">
                                     מכרז דיגיטלי מרחוק • AS IS
                                 </div>
                             </div>
-                            <div id="car-thumbnails" class="grid grid-cols-4 gap-2.5"></div>
+                            <div id="car-thumbnails" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
                         </div>
 
                         <div class="obsidian-card rounded-3xl p-5 sm:p-6 space-y-4">
@@ -639,7 +639,7 @@
         <!-- ================================================================ -->
         <section id="view-admin" class="hidden">
             
-            <!-- Unauthorized Fallback Screen (No hardcoded PIN anywhere) -->
+            <!-- Unauthorized Fallback Screen -->
             <div id="admin-lock-screen" class="max-w-md mx-auto obsidian-card rounded-3xl p-6 sm:p-8 text-center space-y-4 border-2 border-red-500/40">
                 <div class="w-16 h-16 rounded-2xl bg-red-500/15 border border-red-500/40 flex items-center justify-center mx-auto text-3xl">
                     🔒
@@ -653,13 +653,13 @@
                 </button>
             </div>
 
-            <!-- Unlocked Admin Dashboard (Rendered ONLY when Firebase UID matches Owner) -->
+            <!-- Unlocked Admin Dashboard -->
             <div id="admin-dashboard" class="hidden space-y-6">
                 
                 <div class="flex flex-wrap items-center justify-between gap-3 bg-obsidian-850 border border-gold-400/30 rounded-2xl p-4">
                     <div>
                         <h2 class="text-xl font-black text-white">לוח בקרה ראשי — איתי פוזיצקי</h2>
-                        <p class="text-xs text-slate-400">מאומת בשרתי Firebase • ניהול מכרזים, רף תחתון, תעודת זוכה ואישור סוחרים</p>
+                        <p class="text-xs text-slate-400">מאומת בשרתי Firebase • ניהול מכרזים, תמונות ומסמכים, רף תחתון ואישור סוחרים</p>
                     </div>
                     <div class="flex items-center gap-2 flex-wrap">
                         <button onclick="clearToEmptyArena()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs font-bold transition">
@@ -684,12 +684,12 @@
 
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                     
-                    <!-- Create New Auction Form (6 cols) -->
+                    <!-- Create New Auction Form WITH PHOTOS & DOCUMENTS UPLOAD (6 cols) -->
                     <div class="lg:col-span-6 obsidian-card rounded-3xl p-5 sm:p-6 space-y-4">
                         <h3 class="text-lg font-black text-gold-400 border-b border-slate-800 pb-3">
-                            🚗 פתיחת מכרז חדש לזירה (עם רף תחתון סודי)
+                            🚗 פתיחת מכרז חדש לזירה (כולל תמונות ומסמכים)
                         </h3>
-                        <form onsubmit="publishNewAuction(event)" class="space-y-3.5 text-sm">
+                        <form id="new-auction-form" onsubmit="publishNewAuction(event)" class="space-y-4 text-sm">
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
                                     <label class="block text-xs font-bold text-slate-300 mb-1">כותרת הרכב (יצרן, דגם, שנה) *</label>
@@ -721,6 +721,46 @@
                                 </div>
                             </div>
 
+                            <!-- PHOTO UPLOADER (UP TO 6 VEHICLE PHOTOS) -->
+                            <div class="bg-obsidian-950 border border-dashed border-gold-400/50 rounded-2xl p-4 space-y-2.5">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <label class="text-xs font-extrabold text-gold-400">📸 תמונות הרכב (עד 6 תמונות מהגלריה / מחשב):</label>
+                                    <button type="button" id="clear-auction-photos-btn" onclick="clearAuctionDraftPhotos()" class="hidden text-[11px] text-rose-400 hover:underline font-bold">
+                                        נקה תמונות
+                                    </button>
+                                </div>
+                                <input type="file" id="new-car-photos-input" accept="image/*" multiple onchange="handleAuctionPhotosUpload(this)"
+                                    class="w-full text-xs text-slate-300 file:ml-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-gold-400 file:text-obsidian-950 cursor-pointer">
+                                <div id="new-car-photos-status" class="text-[11px] text-slate-400">
+                                    ניתן לבחור מספר תמונות יחד (התמונה הראשונה תוצג כתמונה הראשית).
+                                </div>
+                                <div id="new-car-photos-preview" class="hidden grid grid-cols-3 sm:grid-cols-6 gap-2 pt-1"></div>
+                            </div>
+
+                            <!-- DOCUMENTS UPLOADER (REGISTRATION, INSPECTION REPORT, SERVICE HISTORY) -->
+                            <div class="bg-obsidian-950 border border-dashed border-sky-400/45 rounded-2xl p-4 space-y-3">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <label class="text-xs font-extrabold text-sky-300">📁 מסמכים מצורפים למכרז (רישיון רכב, טופס בדיקה וכו׳):</label>
+                                    <button type="button" id="clear-auction-docs-btn" onclick="clearAuctionDraftDocs()" class="hidden text-[11px] text-rose-400 hover:underline font-bold">
+                                        נקה מסמכים
+                                    </button>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                    <div>
+                                        <input type="text" id="new-car-doc-title" placeholder="כותרת המסמך (לדוגמה: רישיון רכב)"
+                                            class="w-full bg-obsidian-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                                    </div>
+                                    <div>
+                                        <input type="file" id="new-car-docs-input" accept="image/*,.pdf" multiple onchange="handleAuctionDocsUpload(this)"
+                                            class="w-full text-xs text-slate-300 file:ml-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-sky-400 file:text-obsidian-950 cursor-pointer">
+                                    </div>
+                                </div>
+                                <div id="new-car-docs-status" class="text-[11px] text-slate-400">
+                                    העלה צילומי מסמכים או קובצי PDF (זכור להשחיר פרטי בעלים קודמים/ספק).
+                                </div>
+                                <div id="new-car-docs-list-preview" class="space-y-1.5"></div>
+                            </div>
+
                             <div class="bg-gold-400/10 border border-gold-400/40 rounded-2xl p-3.5">
                                 <label class="block text-xs font-extrabold text-gold-400 mb-1">
                                     🔒 מחיר רף תחתון סודי (Reserve Price - גלוי לך בלבד) *
@@ -746,11 +786,11 @@
                             </div>
 
                             <div>
-                                <label class="block text-xs font-bold text-slate-300 mb-1">הערות ותוספות (זכור להשחיר פרטי ספק במסמכים):</label>
-                                <textarea id="new-car-notes" rows="2" placeholder="פירוט מצב הרכב ותוספות..." class="w-full bg-obsidian-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-200 outline-none"></textarea>
+                                <label class="block text-xs font-bold text-slate-300 mb-1">הערות ותוספות (נמסר בשקיפות מלאה):</label>
+                                <textarea id="new-car-notes" rows="2" placeholder="פירוט מצב הרכב, גימור ותוספות..." class="w-full bg-obsidian-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-200 outline-none"></textarea>
                             </div>
 
-                            <button type="submit" class="w-full gold-gradient text-obsidian-950 font-black py-3.5 rounded-xl text-sm shadow-lg hover:brightness-110 transition">
+                            <button type="submit" id="publish-auction-btn" class="w-full gold-gradient text-obsidian-950 font-black py-3.5 rounded-xl text-sm shadow-lg hover:brightness-110 transition">
                                 🚀 פרסם מכרז והתחל 10 דקות הצעות עיוורות
                             </button>
                         </form>
@@ -933,14 +973,18 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL: DOCUMENT PREVIEW ==================== -->
-    <div id="doc-preview-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-obsidian-900 border border-gold-400/40 rounded-3xl max-w-xl w-full p-6 space-y-4 shadow-2xl">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                <h3 id="doc-modal-title" class="text-lg font-black text-gold-400">תצוגת מסמך</h3>
-                <button onclick="document.getElementById('doc-preview-modal').classList.add('hidden')" class="text-slate-400 hover:text-white font-bold">✕</button>
+    <!-- ==================== MODAL: VEHICLE DOCUMENT PREVIEW (DEALER VIEW) ==================== -->
+    <div id="doc-preview-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-obsidian-900 border border-gold-400/40 rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between">
+                <h3 id="doc-modal-title" class="text-base sm:text-lg font-black text-gold-400">תצוגת מסמך</h3>
+                <button onclick="document.getElementById('doc-preview-modal').classList.add('hidden')" class="text-slate-400 hover:text-white font-bold text-lg">✕</button>
             </div>
-            <div id="doc-modal-body" class="bg-obsidian-950 border border-slate-800 rounded-2xl p-4 text-xs sm:text-sm text-slate-200 space-y-2 leading-relaxed"></div>
+            <div id="doc-modal-body" class="p-4 overflow-y-auto flex-1 bg-obsidian-950 text-xs sm:text-sm text-slate-200 flex items-center justify-center min-h-[240px]"></div>
+            <div class="p-3.5 border-t border-slate-800 flex items-center justify-between">
+                <a id="doc-modal-dl" href="#" download="bidealer-doc" class="hidden text-xs font-extrabold text-gold-400 underline">הורד מסמך למכשיר</a>
+                <button onclick="document.getElementById('doc-preview-modal').classList.add('hidden')" class="mr-auto px-5 py-2 rounded-xl bg-slate-800 text-white font-bold text-xs">סגור</button>
+            </div>
         </div>
     </div>
 
@@ -972,7 +1016,6 @@
             appId: "1:1046916094462:web:7bb5a29753c4eaadcc08af"
         };
 
-        // ה-UID הבלעדי של מנהל המערכת (איתי פוזיצקי) ב-Firebase Authentication
         const OWNER_ADMIN_UID = "QHAYi4N1L7fNmYLUDJN0wCdxY9U2";
 
         const fbApp = initializeApp(firebaseConfig);
@@ -1001,6 +1044,8 @@
         let isApplyingRemoteState = false;
         let isAdminUnlocked = false;
         let regUploadedFiles = { trade: null, secondary: null };
+        let draftAuctionPhotos = [];
+        let draftAuctionDocs = [];
         let currentView = 'guest';
 
         const LIVE_STAGES = {
@@ -1060,6 +1105,164 @@
         ];
 
         let dealerRecords = {};
+
+        // כיווץ חכם של תמונות רכב כדי שייטענו מהר ויישמרו חלק ב-Firebase
+        function compressImageFile(file, maxWidth = 1024, quality = 0.78) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxWidth) {
+                            h = Math.round((h * maxWidth) / w);
+                            w = maxWidth;
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = () => resolve(ev.target.result);
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function readFileAsDataUrl(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // העלאת תמונות רכב בטופס המנהל
+        window.handleAuctionPhotosUpload = async (input) => {
+            const files = Array.from(input.files || []);
+            if (files.length === 0) return;
+
+            const remainingSlots = 6 - draftAuctionPhotos.length;
+            if (remainingSlots <= 0) {
+                showToast('ניתן להעלות עד 6 תמונות למכרז.', 'warning');
+                return;
+            }
+
+            const statusEl = document.getElementById('new-car-photos-status');
+            statusEl.textContent = 'מעבד ומכווץ תמונות...';
+
+            const toProcess = files.slice(0, remainingSlots);
+            for (const f of toProcess) {
+                const compressedUrl = await compressImageFile(f, 1024, 0.78);
+                draftAuctionPhotos.push(compressedUrl);
+            }
+
+            input.value = '';
+            renderDraftAuctionPhotosPreview();
+            showToast(`✓ נוספו ${toProcess.length} תמונות למכרז`, 'success');
+        };
+
+        function renderDraftAuctionPhotosPreview() {
+            const previewEl = document.getElementById('new-car-photos-preview');
+            const statusEl = document.getElementById('new-car-photos-status');
+            const clearBtn = document.getElementById('clear-auction-photos-btn');
+
+            if (draftAuctionPhotos.length === 0) {
+                previewEl.classList.add('hidden');
+                previewEl.innerHTML = '';
+                clearBtn.classList.add('hidden');
+                statusEl.textContent = 'ניתן לבחור מספר תמונות יחד (התמונה הראשונה תוצג כתמונה הראשית).';
+                return;
+            }
+
+            previewEl.classList.remove('hidden');
+            clearBtn.classList.remove('hidden');
+            statusEl.innerHTML = `<span class="text-emerald-400 font-bold">✓ נבחרו ${draftAuctionPhotos.length} מתוך 6 תמונות</span>`;
+            previewEl.innerHTML = draftAuctionPhotos.map((src, idx) => `
+                <div class="relative rounded-xl overflow-hidden aspect-[16/10] border ${idx === 0 ? 'border-gold-400' : 'border-slate-700'} bg-obsidian-900">
+                    <img src="${src}" class="w-full h-full object-cover">
+                    ${idx === 0 ? '<span class="absolute top-1 right-1 bg-gold-400 text-obsidian-950 text-[9px] font-black px-1.5 rounded">ראשית</span>' : ''}
+                    <button type="button" onclick="removeDraftAuctionPhoto(${idx})" class="absolute top-1 left-1 w-5 h-5 rounded-full bg-black/75 text-white text-[10px] font-bold flex items-center justify-center hover:bg-red-600">✕</button>
+                </div>
+            `).join('');
+        }
+
+        window.removeDraftAuctionPhoto = (idx) => {
+            draftAuctionPhotos.splice(idx, 1);
+            renderDraftAuctionPhotosPreview();
+        };
+
+        window.clearAuctionDraftPhotos = () => {
+            draftAuctionPhotos = [];
+            renderDraftAuctionPhotosPreview();
+        };
+
+        // העלאת מסמכי רכב (רישיון רכב, בדיקה, תמונות או PDF) בטופס המנהל
+        window.handleAuctionDocsUpload = async (input) => {
+            const files = Array.from(input.files || []);
+            if (files.length === 0) return;
+
+            const customTitleInput = document.getElementById('new-car-doc-title');
+            const customTitle = customTitleInput.value.trim();
+
+            for (const f of files) {
+                let dataUrl;
+                if (f.type.startsWith('image/')) {
+                    dataUrl = await compressImageFile(f, 1200, 0.82);
+                } else {
+                    dataUrl = await readFileAsDataUrl(f);
+                }
+                const cleanName = f.name.replace(/\.[^/.]+$/, '');
+                draftAuctionDocs.push({
+                    title: customTitle || cleanName || 'מסמך רכב מאומת',
+                    badge: 'הושחרו פרטי ספק',
+                    fileName: f.name,
+                    mimeType: f.type,
+                    dataUrl
+                });
+            }
+
+            customTitleInput.value = '';
+            input.value = '';
+            renderDraftAuctionDocsPreview();
+            showToast(`✓ צורפו ${files.length} מסמכים למכרז`, 'success');
+        };
+
+        function renderDraftAuctionDocsPreview() {
+            const listEl = document.getElementById('new-car-docs-list-preview');
+            const statusEl = document.getElementById('new-car-docs-status');
+            const clearBtn = document.getElementById('clear-auction-docs-btn');
+
+            if (draftAuctionDocs.length === 0) {
+                listEl.innerHTML = '';
+                clearBtn.classList.add('hidden');
+                statusEl.textContent = 'העלה צילומי מסמכים או קובצי PDF (זכור להשחיר פרטי בעלים קודמים/ספק).';
+                return;
+            }
+
+            clearBtn.classList.remove('hidden');
+            statusEl.innerHTML = `<span class="text-sky-300 font-bold">✓ צורפו ${draftAuctionDocs.length} מסמכים למכרז:</span>`;
+            listEl.innerHTML = draftAuctionDocs.map((doc, idx) => `
+                <div class="flex items-center justify-between bg-obsidian-900 border border-slate-800 rounded-xl px-3 py-2 text-xs">
+                    <span class="font-bold text-white truncate">📄 ${doc.title} <span class="text-slate-400 font-normal">(${doc.fileName})</span></span>
+                    <button type="button" onclick="removeDraftAuctionDoc(${idx})" class="text-rose-400 hover:text-rose-300 font-bold px-2">הסר</button>
+                </div>
+            `).join('');
+        }
+
+        window.removeDraftAuctionDoc = (idx) => {
+            draftAuctionDocs.splice(idx, 1);
+            renderDraftAuctionDocsPreview();
+        };
+
+        window.clearAuctionDraftDocs = () => {
+            draftAuctionDocs = [];
+            renderDraftAuctionDocsPreview();
+        };
 
         function saveUserToBrowserStorage(userObj) {
             try {
@@ -1217,7 +1420,6 @@
             }
         });
 
-        // אימות מרכזי מול שרתי Firebase Authentication
         onAuthStateChanged(fbAuth, (fbUser) => {
             if (!fbUser) {
                 isAdminUnlocked = false;
@@ -1225,7 +1427,6 @@
                 return;
             }
 
-            // אם מדובר ב-UID של מנהל המערכת — פתיחה אוטומטית מלאה של הניהול והזירה
             if (verifyOwnerPrivilege(fbUser)) {
                 const adminUser = approvedDealers.find(d => d.id === '1001') || {
                     id: '1001',
@@ -1247,7 +1448,6 @@
                 return;
             }
 
-            // סוחר רגיל מחובר
             if (fbUser.email) {
                 const phoneDigits = fbUser.email.split('@')[0];
                 const matchedApproved = approvedDealers.find(d => normalizePhoneDigits(d.phone) === phoneDigits);
@@ -1602,11 +1802,14 @@
             document.getElementById('display-plate').textContent = `מס׳ רישוי: ${vehicleData.plate}`;
             document.getElementById('display-car-notes').textContent = vehicleData.notes || 'נמכר במצב AS IS על סמך התיעוד המצורף.';
 
-            const mainPhoto = (vehicleData.photos && vehicleData.photos[0]) || 'https://placehold.co/900x560/0F131C/FBBF24?text=BiDealer+Vehicle';
-            document.getElementById('main-car-photo').src = mainPhoto;
-            const thumbsHtml = (vehicleData.photos || []).map((url, idx) => `
-                <button onclick="document.getElementById('main-car-photo').src='${url}'"
-                    class="rounded-xl overflow-hidden aspect-[16/10] border-2 ${idx === 0 ? 'border-gold-400' : 'border-slate-800 hover:border-gold-400/60'} transition">
+            const photosList = (vehicleData.photos && vehicleData.photos.length > 0)
+                ? vehicleData.photos
+                : ['https://placehold.co/900x560/0F131C/FBBF24?text=' + encodeURIComponent(vehicleData.title || 'BiDealer')];
+
+            document.getElementById('main-car-photo').src = photosList[0];
+            const thumbsHtml = photosList.map((url, idx) => `
+                <button type="button" onclick="selectGalleryPhoto('${url}', this)"
+                    class="gallery-thumb-btn rounded-xl overflow-hidden aspect-[16/10] border-2 ${idx === 0 ? 'border-gold-400' : 'border-slate-800 hover:border-gold-400/60'} transition">
                     <img src="${url}" onerror="this.src='https://placehold.co/300x200/0F131C/FBBF24?text=Photo'" class="w-full h-full object-cover">
                 </button>
             `).join('');
@@ -1623,20 +1826,49 @@
                 <div class="flex items-center justify-between gap-3 bg-obsidian-950/90 border border-slate-800 hover:border-gold-400/40 rounded-2xl p-3.5 transition">
                     <div>
                         <div class="text-sm font-bold text-white">${doc.title}</div>
-                        <span class="inline-block mt-1 text-[10px] px-2 py-0.5 rounded bg-gold-400/15 text-gold-400 font-semibold">${doc.badge}</span>
+                        <span class="inline-block mt-1 text-[10px] px-2 py-0.5 rounded bg-gold-400/15 text-gold-400 font-semibold">${doc.badge || 'מאומת'}</span>
                     </div>
-                    <button onclick="openDocPreview(${idx})" class="px-3.5 py-2 rounded-xl bg-obsidian-800 hover:bg-gold-400 hover:text-obsidian-950 text-gold-400 text-xs font-extrabold transition shrink-0">
+                    <button type="button" onclick="openDocPreview(${idx})" class="px-3.5 py-2 rounded-xl bg-obsidian-800 hover:bg-gold-400 hover:text-obsidian-950 text-gold-400 text-xs font-extrabold transition shrink-0">
                         צפה במסמך
                     </button>
                 </div>
             `).join('');
         }
 
+        window.selectGalleryPhoto = (url, btnEl) => {
+            document.getElementById('main-car-photo').src = url;
+            document.querySelectorAll('.gallery-thumb-btn').forEach(b => {
+                b.classList.remove('border-gold-400');
+                b.classList.add('border-slate-800');
+            });
+            if (btnEl) {
+                btnEl.classList.remove('border-slate-800');
+                btnEl.classList.add('border-gold-400');
+            }
+        };
+
         window.openDocPreview = (idx) => {
             const doc = vehicleData.docs[idx];
             if (!doc) return;
             document.getElementById('doc-modal-title').textContent = doc.title;
-            document.getElementById('doc-modal-body').textContent = doc.details;
+            const bodyEl = document.getElementById('doc-modal-body');
+            const dlEl = document.getElementById('doc-modal-dl');
+
+            if (doc.dataUrl) {
+                dlEl.href = doc.dataUrl;
+                dlEl.download = doc.fileName || 'bidealer-document';
+                dlEl.classList.remove('hidden');
+
+                if (doc.dataUrl.startsWith('data:application/pdf')) {
+                    bodyEl.innerHTML = `<iframe src="${doc.dataUrl}" class="w-full h-[62vh] rounded-xl bg-white"></iframe>`;
+                } else {
+                    bodyEl.innerHTML = `<img src="${doc.dataUrl}" alt="${doc.title}" class="max-h-[62vh] max-w-full rounded-xl object-contain" />`;
+                }
+            } else {
+                dlEl.classList.add('hidden');
+                bodyEl.innerHTML = `<div class="p-4 text-right w-full leading-relaxed">${doc.details || ''}</div>`;
+            }
+
             document.getElementById('doc-preview-modal').classList.remove('hidden');
         };
 
@@ -2194,7 +2426,6 @@
             reader.readAsDataURL(file);
         };
 
-        // הרשמת סוחרים מורשים בלבד (ללא פיילוט + חובת 2 מסמכים)
         window.handleRegistrationSubmit = async (e) => {
             e.preventDefault();
             const name = document.getElementById('reg-fullname').value.trim();
@@ -2670,6 +2901,20 @@
             const notes = document.getElementById('new-car-notes').value.trim();
             const reservePrice = Number(document.getElementById('new-car-reserve').value);
 
+            const finalPhotos = draftAuctionPhotos.length > 0
+                ? [...draftAuctionPhotos]
+                : ['https://placehold.co/900x560/0F131C/FBBF24?text=' + encodeURIComponent(title)];
+
+            const finalDocs = draftAuctionDocs.length > 0
+                ? [...draftAuctionDocs]
+                : [
+                    {
+                        title: 'נתוני רישוי מאומתים',
+                        badge: 'הושחרו פרטי ספק',
+                        details: `מספר רישוי: ${plate} | ${title} | ${hand} | ק״מ: ${km} | תוקף טסט: ${test}`
+                    }
+                ];
+
             vehicleData = {
                 lotId: '#BD-' + Math.floor(1000 + Math.random() * 9000),
                 title,
@@ -2683,14 +2928,8 @@
                     { label: 'תוקף טסט', value: test },
                     { label: 'תנאי מכר', value: 'AS IS • תו סחר בלבד' }
                 ],
-                photos: ['https://placehold.co/900x560/0F131C/FBBF24?text=' + encodeURIComponent(title)],
-                docs: [
-                    {
-                        title: 'רישיון רכב בתוקף (סרוק)',
-                        badge: 'הושחרו פרטי ספק',
-                        details: `מספר רישוי: ${plate} | ${title} | ${hand} | ק״מ: ${km} | תוקף טסט: ${test}`
-                    }
-                ]
+                photos: finalPhotos,
+                docs: finalDocs
             };
 
             auction = {
@@ -2718,12 +2957,17 @@
             document.getElementById('blind-bid-input').value = '';
 
             e.target.reset();
+            draftAuctionPhotos = [];
+            draftAuctionDocs = [];
+            renderDraftAuctionPhotosPreview();
+            renderDraftAuctionDocsPreview();
+
             syncStateToCloud();
             renderVehicleDetails();
             renderAuctionPhaseUI();
             renderLiveFeed();
             switchView('arena');
-            showToast('🚀 המכרז החדש עלה לאוויר! 10 דקות של הצעות עיוורות החלו.', 'success');
+            showToast('🚀 המכרז החדש עלה לאוויר עם כל התמונות והמסמכים!', 'success');
         };
 
         window.openTermsModal = () => document.getElementById('terms-modal').classList.remove('hidden');
