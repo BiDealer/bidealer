@@ -67,6 +67,20 @@
             border: 1px solid rgba(251, 191, 36, 0.25);
             box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.85);
         }
+        .command-box-leading {
+            background: linear-gradient(180deg, rgba(6, 78, 59, 0.42) 0%, rgba(9, 18, 16, 0.98) 100%) !important;
+            border: 2px solid rgba(16, 185, 129, 0.75) !important;
+            box-shadow: 0 0 40px -10px rgba(16, 185, 129, 0.45) !important;
+        }
+        @keyframes outbidFlash {
+            0%, 100% { border-color: rgba(239, 68, 68, 0.9); box-shadow: 0 0 42px -6px rgba(239, 68, 68, 0.65); }
+            50% { border-color: rgba(252, 165, 165, 1); box-shadow: 0 0 65px 4px rgba(239, 68, 68, 0.85); }
+        }
+        .command-box-outbid {
+            background: linear-gradient(180deg, rgba(127, 29, 29, 0.48) 0%, rgba(18, 9, 11, 0.98) 100%) !important;
+            border: 2px solid rgba(239, 68, 68, 0.9) !important;
+            animation: outbidFlash 0.75s infinite;
+        }
         .tabular-nums {
             font-variant-numeric: tabular-nums;
         }
@@ -99,10 +113,10 @@
         <div id="increment-drop-card" class="increment-pop-anim bg-obsidian-950/95 border-2 border-gold-400 rounded-3xl px-7 py-6 sm:px-10 sm:py-8 text-center shadow-[0_0_65px_rgba(251,191,36,0.55)] max-w-md w-full backdrop-blur-md">
             <div id="increment-drop-icon" class="text-4xl sm:text-5xl mb-2">⚡</div>
             <div id="increment-drop-title" class="text-2xl sm:text-3xl font-black text-gold-400 leading-tight">
-                מדרגת הקפיצה ירדה ל-1,000 ₪!
+                מדרגת הקפיצה ירדה!
             </div>
             <div id="increment-drop-sub" class="text-xs sm:text-sm text-slate-200 mt-1.5 font-semibold">
-                כל לחיצה מקפיצה כעת ב-1,000 ₪ בלבד
+                כל לחיצה מקפיצה כעת במדרגה החדשה
             </div>
         </div>
     </div>
@@ -397,7 +411,7 @@
                     </div>
                     <div class="space-y-2">
                         <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                            מחובר לזירה • סוחר <span id="standby-dealer-id">#00000</span>
+                            מחובר לזירה • סוחר <span id="standby-dealer-id">#0000</span>
                         </span>
                         <h1 class="text-2xl sm:text-3xl font-black text-white pt-1">
                             אין כרגע מכרזים פעילים בזירה
@@ -424,7 +438,7 @@
                     <div>
                         <div class="flex flex-wrap items-center gap-2">
                             <span id="auction-status-pill" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-sky-500/20 text-sky-300 border border-sky-500/40">
-                                ⏳ שלב הצעות פתיחה עיוורות (10 דק׳)
+                                ⏳ שלב הצעות פתיחה עיוורות
                             </span>
                             <span class="text-xs text-slate-400">מכרז <strong id="display-lot-id" class="text-white"></strong></span>
                             <span class="text-slate-700">•</span>
@@ -456,11 +470,11 @@
                     </div>
                 </div>
 
-                <!-- PRIMARY AUCTION COMMAND BOX -->
-                <div id="auction-command-box" class="obsidian-card rounded-3xl p-4 sm:p-6 lg:p-7 border-2 border-gold-400/40 relative overflow-hidden w-full">
+                <!-- PRIMARY AUCTION COMMAND BOX (GREEN WHEN LEADING, FLASHING RED WHEN OUTBID) -->
+                <div id="auction-command-box" class="obsidian-card rounded-3xl p-4 sm:p-6 lg:p-7 border-2 border-gold-400/40 relative overflow-hidden w-full transition-colors duration-300">
                     <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(251,191,36,0.09),transparent_55%)] pointer-events-none"></div>
 
-                    <!-- STAGE A: 10-MINUTE BLIND PRE-BID PHASE -->
+                    <!-- STAGE A: BLIND PRE-BID & DOCUMENT REVIEW PHASE (NO BIDDER COUNT EXPOSED) -->
                     <div id="phase-prebid-ui" class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-center w-full">
                         <div class="lg:col-span-4 bg-obsidian-950/90 border border-sky-500/35 rounded-2xl p-5 text-center w-full flex flex-col items-center justify-center">
                             <div class="text-xs font-bold text-sky-400 uppercase tracking-wider mb-1">פתיחת הזירה החיה בעוד</div>
@@ -482,50 +496,81 @@
                                 </button>
                             </div>
                             <div class="text-xs text-slate-400">
-                                🔒 מחיר הפתיחה אינו מפורסם מראש. ההצעה גלויה לך בלבד.
+                                🔒 מחיר הפתיחה אינו מפורסם מראש. ההצעה חסויה וגלויה לך בלבד.
                             </div>
                         </div>
 
-                        <div class="lg:col-span-3 bg-obsidian-950/70 border border-slate-800 rounded-2xl p-4 space-y-2.5 w-full">
-                            <div class="text-xs font-bold text-slate-400">סטטוס הצעות מוקדמות</div>
-                            <div class="flex items-baseline justify-between">
-                                <span class="text-xs text-slate-300">הצעות חסויות שהוגשו:</span>
-                                <span id="blind-bids-count" class="text-xl font-black text-gold-400 tabular-nums">0</span>
+                        <div class="lg:col-span-3 bg-obsidian-950/70 border border-slate-800 rounded-2xl p-4 space-y-2 w-full">
+                            <div class="text-xs font-extrabold text-gold-400">📋 שלב עיון במסמכים ופתיחה</div>
+                            <div class="text-[11px] text-slate-300 leading-relaxed">
+                                זה הזמן לעבור על התמונות, המפרט ומסמכי הרכב המצורפים מטה ולהגיש הצעת פתיחה מחייבת.
                             </div>
                             <div class="text-[11px] text-slate-400 leading-relaxed border-t border-slate-800 pt-2">
-                                בתום 10 הדקות הזירה תיפתח בהצעה הגבוהה שעברה את הרף התחתון.
+                                בתום הזמן הזירה תיפתח בהצעה הגבוהה שעברה את הרף התחתון.
                             </div>
                         </div>
                     </div>
 
-                    <!-- STAGE B: LIVE ASCENDING BIDDING -->
-                    <div id="phase-live-ui" class="hidden relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center w-full">
-                        <div id="live-timer-card" class="lg:col-span-4 bg-obsidian-950/95 border border-gold-400/40 rounded-2xl p-5 text-center transition-all w-full flex flex-col items-center justify-center">
-                            <div id="live-timer-label" class="text-xs font-extrabold text-gold-400 uppercase tracking-wider mb-1">
-                                שעון זירה חי
+                    <!-- STAGE B: LIVE ASCENDING BIDDING + GREEN/RED STATUS + PROXY AUTO-BID -->
+                    <div id="phase-live-ui" class="hidden relative z-10 space-y-4 w-full">
+                        
+                        <!-- Dynamic Green/Red Status Banner -->
+                        <div id="live-position-banner" class="hidden rounded-2xl px-4 py-2.5 text-center font-black text-xs sm:text-sm tracking-wide"></div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center w-full">
+                            <div id="live-timer-card" class="lg:col-span-4 bg-obsidian-950/95 border border-gold-400/40 rounded-2xl p-5 text-center transition-all w-full flex flex-col items-center justify-center">
+                                <div id="live-timer-label" class="text-xs font-extrabold text-gold-400 uppercase tracking-wider mb-1">
+                                    שעון זירה חי
+                                </div>
+                                <div id="live-timer" dir="ltr" class="font-display font-black text-5xl sm:text-6xl text-white tabular-nums leading-none tracking-tight">
+                                    50
+                                </div>
+                                <div id="fast-7s-badge" class="hidden mt-2 px-2.5 py-0.5 rounded-full bg-red-500/25 border border-red-500/50 text-red-300 text-[10px] font-black">
+                                    ⚡ מצב הכרעה מואץ: 7 שניות לאיפוס
+                                </div>
                             </div>
-                            <div id="live-timer" dir="ltr" class="font-display font-black text-5xl sm:text-6xl text-white tabular-nums leading-none tracking-tight">
-                                50
+
+                            <div class="lg:col-span-4 text-center lg:text-right space-y-2 w-full">
+                                <div id="final-10s-alert" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-600 text-white text-xs font-black tracking-wide animate-bounce">
+                                    🚨 שלב סגירה! הצעה אחרונה לפני הכרעה
+                                </div>
+                                <div class="text-xs sm:text-sm text-slate-300 font-semibold">ההצעה המובילה כרגע:</div>
+                                <div id="live-current-price" class="font-display font-black text-4xl sm:text-5xl text-gold-400 tabular-nums tracking-tight"></div>
+                                <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2 pt-1">
+                                    <span class="text-xs text-slate-400">מוביל נוכחי:</span>
+                                    <span id="live-leader-badge" class="px-3 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-black text-xs sm:text-sm"></span>
+                                </div>
+                            </div>
+
+                            <div class="lg:col-span-4 flex flex-col gap-2.5 w-full">
+                                <button id="place-live-bid-btn" onclick="placeLiveBid()" class="w-full gold-gradient text-obsidian-950 rounded-2xl p-4 sm:p-5 shadow-xl shadow-gold-400/25 hover:brightness-110 active:scale-[0.98] transition flex items-center justify-center cursor-pointer">
+                                    <span id="next-bid-btn-amount" class="font-display font-black text-xl sm:text-2xl tabular-nums"></span>
+                                </button>
+                                <div class="text-center text-[11px] text-slate-300">10% מקדמה היום לזוכה • הצעה מחייבת</div>
                             </div>
                         </div>
 
-                        <div class="lg:col-span-4 text-center lg:text-right space-y-2 w-full">
-                            <div id="final-10s-alert" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-600 text-white text-xs font-black tracking-wide animate-bounce">
-                                🚨 10 שניות אחרונות! הצעה אחרונה לפני סגירה
+                        <!-- SECRET PROXY AUTO-BID BAR -->
+                        <div class="bg-obsidian-950/90 border border-slate-800 rounded-2xl p-3.5 sm:p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                            <div class="space-y-0.5">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs sm:text-sm font-black text-gold-400">🤖 הצעה מקסימלית אוטומטית (Proxy Auto-Bid)</span>
+                                    <span id="my-proxy-active-pill" class="hidden px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-black">פעיל</span>
+                                </div>
+                                <p id="my-proxy-status-text" class="text-[11px] text-slate-400">
+                                    הגדר תקרת מקסימום סודית — המערכת תקפיץ עבורך אוטומטית מדרגה אחת מעל המתחרים עד לתקרה.
+                                </p>
                             </div>
-                            <div class="text-xs sm:text-sm text-slate-400 font-semibold">ההצעה המובילה כרגע:</div>
-                            <div id="live-current-price" class="font-display font-black text-4xl sm:text-5xl text-gold-400 tabular-nums tracking-tight"></div>
-                            <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2 pt-1">
-                                <span class="text-xs text-slate-400">מוביל נוכחי:</span>
-                                <span id="live-leader-badge" class="px-3 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-black text-xs sm:text-sm"></span>
+                            <div class="flex items-center gap-2 w-full md:w-auto">
+                                <input type="number" id="proxy-max-input" step="500" placeholder="תקרת מקסימום (₪)"
+                                    class="flex-1 md:w-44 bg-obsidian-900 border border-slate-700 focus:border-gold-400 rounded-xl px-3 py-2 text-sm font-black text-white tabular-nums outline-none">
+                                <button type="button" onclick="saveProxyMaxBid()" class="px-4 py-2 rounded-xl bg-gold-400/20 hover:bg-gold-400 hover:text-obsidian-950 border border-gold-400/50 text-gold-400 font-black text-xs whitespace-nowrap transition">
+                                    הפעל תקרה
+                                </button>
+                                <button type="button" id="cancel-proxy-btn" onclick="cancelProxyMaxBid()" class="hidden px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 font-bold text-xs whitespace-nowrap transition">
+                                    בטל
+                                </button>
                             </div>
-                        </div>
-
-                        <div class="lg:col-span-4 flex flex-col gap-2.5 w-full">
-                            <button id="place-live-bid-btn" onclick="placeLiveBid()" class="w-full gold-gradient text-obsidian-950 rounded-2xl p-4 sm:p-5 shadow-xl shadow-gold-400/25 hover:brightness-110 active:scale-[0.98] transition flex items-center justify-center cursor-pointer">
-                                <span id="next-bid-btn-amount" class="font-display font-black text-xl sm:text-2xl tabular-nums"></span>
-                            </button>
-                            <div class="text-center text-[11px] text-slate-400">10% מקדמה היום לזוכה • הצעה מחייבת</div>
                         </div>
                     </div>
 
@@ -656,7 +701,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-3 bg-obsidian-850 border border-gold-400/30 rounded-2xl p-4">
                     <div>
                         <h2 class="text-xl font-black text-white">לוח בקרה ראשי — איתי פוזיצקי</h2>
-                        <p class="text-xs text-slate-400">מאומת בשרתי Firebase • ניהול מכרזים, גיבוי אוטומטי ל-Drive ואקסל, ומחיקת סוחרי בדיקה</p>
+                        <p class="text-xs text-slate-400">מאומת בשרתי Firebase • ניהול מכרזים, פרופילי קפיצה, גיבוי Drive ואקסל, ומחיקת סוחרי בדיקה</p>
                     </div>
                     <div class="flex items-center gap-2 flex-wrap">
                         <a id="open-sheets-drive-btn" href="https://drive.google.com" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition">
@@ -687,7 +732,7 @@
                     <!-- Create New Auction Form (6 cols) -->
                     <div class="lg:col-span-6 obsidian-card rounded-3xl p-5 sm:p-6 space-y-4">
                         <h3 class="text-lg font-black text-gold-400 border-b border-slate-800 pb-3">
-                            🚗 פתיחת מכרז חדש לזירה (כולל תמונות ומסמכים)
+                            🚗 פתיחת מכרז חדש לזירה (כולל תזמון ומדרגות קפיצה)
                         </h3>
                         <form id="new-auction-form" onsubmit="publishNewAuction(event)" class="space-y-4 text-sm">
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -724,6 +769,48 @@
                                     <label class="block text-xs font-bold text-slate-300 mb-1">תוקף טסט *</label>
                                     <input type="text" id="new-car-test" required placeholder="0727" dir="ltr"
                                         class="w-full bg-obsidian-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs outline-none">
+                                </div>
+                            </div>
+
+                            <!-- FLEXIBLE PRE-BID MINUTES & INCREMENT PROFILE CONFIGURATION -->
+                            <div class="bg-obsidian-950 border border-sky-500/35 rounded-2xl p-4 space-y-3">
+                                <div class="text-xs font-extrabold text-sky-300">⏱️ הגדרות תזמון ופרופיל מדרגות קפיצה למכרז:</div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-slate-300 mb-1">דקות פתיחה (עיון במסמכים והצעות עיוורות) *</label>
+                                        <select id="new-prebid-minutes" class="w-full bg-obsidian-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-bold outline-none">
+                                            <option value="5">5 דקות (זריז)</option>
+                                            <option value="7">7 דקות (מאוזן)</option>
+                                            <option value="10" selected>10 דקות (מלא — מומלץ)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-slate-300 mb-1">פרופיל מדרגות קפיצה לפי שווי רכב *</label>
+                                        <select id="new-increment-profile" onchange="applyIncrementProfilePreset(this.value)"
+                                            class="w-full bg-obsidian-900 border border-gold-400/40 rounded-xl px-3 py-2 text-xs text-gold-400 font-bold outline-none">
+                                            <option value="LUXURY">יוקרה (2,000 ← 1,000 ← 500 ₪)</option>
+                                            <option value="MID">ביניים (1,500 ← 1,000 ← 500 ₪)</option>
+                                            <option value="BUDGET">זול / עממי (1,000 ← 500 ← 250 ₪)</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-3 gap-2 pt-1">
+                                    <div>
+                                        <label class="block text-[10px] font-bold text-slate-400 mb-1">מדרגה 1 (שלבים 1-2) ₪</label>
+                                        <input type="number" id="new-inc-step1" value="2000" step="50" required
+                                            class="w-full bg-obsidian-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white font-black text-center tabular-nums outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold text-slate-400 mb-1">מדרגה 2 (שלבים 3-4) ₪</label>
+                                        <input type="number" id="new-inc-step2" value="1000" step="50" required
+                                            class="w-full bg-obsidian-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white font-black text-center tabular-nums outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold text-slate-400 mb-1">מדרגה 3 (שלבים 5-6) ₪</label>
+                                        <input type="number" id="new-inc-step3" value="500" step="50" required
+                                            class="w-full bg-obsidian-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white font-black text-center tabular-nums outline-none">
+                                    </div>
                                 </div>
                             </div>
 
@@ -774,7 +861,7 @@
                                 <input type="number" id="new-car-reserve" required placeholder="250000" step="500"
                                     class="w-full bg-obsidian-950 border border-gold-400/50 rounded-xl px-4 py-2.5 text-lg font-black text-gold-400 tabular-nums outline-none">
                                 <p class="text-[11px] text-slate-400 mt-1">
-                                    אם אף הצעה עיוורת ב-10 הדקות הראשונות לא תגיע לסכום זה, המכרז ייפתח אוטומטית במחיר זה.
+                                    אם אף הצעה עיוורת בשלב הפתיחה לא תגיע לסכום זה, המכרז ייפתח אוטומטית במחיר זה.
                                 </p>
                             </div>
 
@@ -797,7 +884,7 @@
                             </div>
 
                             <button type="submit" id="publish-auction-btn" class="w-full gold-gradient text-obsidian-950 font-black py-3.5 rounded-xl text-sm shadow-lg hover:brightness-110 transition">
-                                🚀 פרסם מכרז והתחל 10 דקות הצעות עיוורות
+                                🚀 פרסם מכרז והתחל שלב עיון והצעות עיוורות
                             </button>
                         </form>
                     </div>
@@ -980,9 +1067,9 @@
                 </div>
 
                 <div class="space-y-2">
-                    <h4 class="font-black text-gold-400 text-base">4. מנגנון המכרז, רף תחתון דינמי וביטול אוטומטי</h4>
-                    <p><strong>4.1.</strong> המכרז נפתח בשלב הצעות פתיחה עיוורות (10 דקות). המפעיל רשאי להוריד או לעדכן את מחיר הרף התחתון בכל שלב של המכרז טרם קבלת הצעה מחייבת; הורדת רף תחתון כאמור תעדכן את המחיר המוצג ותאפס את השלב הנוכחי של המכרז ואת שעון העצר שלו מחדש.</p>
-                    <p><strong>4.2.</strong> שלב מדרגות ההקפצה של 500 ₪ נמשך 20 שניות, ולאחריו 10 שניות אחרונות. כל הצעה תקפה מאפסת מחדש את שעון העצר של השלב הנוכחי. במידה והמכרז מסתיים ללא הצעות העוברות את הרף התחתון, המכרז מתבטל אוטומטית.</p>
+                    <h4 class="font-black text-gold-400 text-base">4. מנגנון המכרז, רף תחתון דינמי והאצת הכרעה</h4>
+                    <p><strong>4.1.</strong> המכרז נפתח בשלב עיון במסמכים והצעות פתיחה עיוורות (5 עד 10 דקות). המפעיל רשאי להוריד או לעדכן את מחיר הרף התחתון בכל שלב של המכרז טרם קבלת הצעה מחייבת; הורדת רף תחתון כאמור תעדכן את המחיר המוצג ותאפס את השלב הנוכחי של המכרז ואת שעון העצר שלו מחדש.</p>
+                    <p><strong>4.2.</strong> שלב הסגירה מתחיל ב-10 שניות איפוס לכל הצעה, ולאחר 3 הצעות בשלב זה מתקצר שעון האיפוס ל-7 שניות עד להכרעה. במידה והמכרז מסתיים ללא הצעות העוברות את הרף התחתון, המכרז מתבטל אוטומטית.</p>
                 </div>
 
                 <div class="space-y-2">
@@ -1131,18 +1218,44 @@
         let draftAuctionPhotos = [];
         let draftAuctionDocs = [];
         let currentView = 'guest';
+        let previousLeaderIdForAudio = null;
 
         window.currentGalleryIndex = 0;
         let lightboxZoomScale = 1;
         let docZoomScale = 1;
 
-        const LIVE_STAGES = {
-            1: { duration: 50, increment: 2000, centiseconds: false, label: 'שעון זירה חי' },
-            2: { duration: 30, increment: 2000, centiseconds: false, label: 'שעון זירה חי' },
-            3: { duration: 30, increment: 1000, centiseconds: false, label: 'שעון זירה חי' },
-            4: { duration: 20, increment: 1000, centiseconds: false, label: 'שעון זירה חי' },
-            5: { duration: 20, increment: 500,  centiseconds: true,  label: 'שעון זירה חי (קפיצות 500 ₪)' },
-            6: { duration: 10, increment: 500,  centiseconds: true,  label: '10 שניות אחרונות!' }
+        const DEFAULT_INCREMENT_TIERS = { step1: 2000, step2: 1000, step3: 500 };
+
+        function getLiveStageConfig(step) {
+            const tiers = auction.incrementTiers || DEFAULT_INCREMENT_TIERS;
+            const s1 = Number(tiers.step1) || 2000;
+            const s2 = Number(tiers.step2) || 1000;
+            const s3 = Number(tiers.step3) || 500;
+            const stage6Reset = (Number(auction.stage6BidsCount) || 0) >= 3 ? 7 : 10;
+
+            const configs = {
+                1: { duration: 50, increment: s1, centiseconds: false, label: 'שעון זירה חי' },
+                2: { duration: 30, increment: s1, centiseconds: false, label: 'שעון זירה חי' },
+                3: { duration: 30, increment: s2, centiseconds: false, label: 'שעון זירה חי' },
+                4: { duration: 20, increment: s2, centiseconds: false, label: 'שעון זירה חי' },
+                5: { duration: 20, increment: s3, centiseconds: true,  label: `שעון זירה חי (קפיצות ${s3.toLocaleString()} ₪)` },
+                6: { duration: stage6Reset, increment: s3, centiseconds: true, label: stage6Reset === 7 ? 'הכרעה מואצת (7 שניות!)' : '10 שניות אחרונות!' }
+            };
+            return configs[step] || configs[1];
+        }
+
+        window.applyIncrementProfilePreset = (profile) => {
+            const s1 = document.getElementById('new-inc-step1');
+            const s2 = document.getElementById('new-inc-step2');
+            const s3 = document.getElementById('new-inc-step3');
+            if (!s1 || !s2 || !s3) return;
+            if (profile === 'LUXURY') {
+                s1.value = 2000; s2.value = 1000; s3.value = 500;
+            } else if (profile === 'MID') {
+                s1.value = 1500; s2.value = 1000; s3.value = 500;
+            } else if (profile === 'BUDGET') {
+                s1.value = 1000; s2.value = 500; s3.value = 250;
+            }
         };
 
         let currentUser = null;
@@ -1162,6 +1275,10 @@
         let auction = {
             hasActiveAuction: false,
             phase: 'NONE',
+            prebidDurationSec: 600,
+            incrementTiers: { step1: 2000, step2: 1000, step3: 500 },
+            stage6BidsCount: 0,
+            proxyBids: {},
             phaseEndsAt: 0,
             endedAt: 0,
             hiddenReserveFloor: 0,
@@ -1194,7 +1311,6 @@
 
         let dealerRecords = {};
 
-        // הפקת מספר סוחר רנדומלי בן 5 ספרות (10400–98999) ללא כפילויות
         function generateRandomFiveDigitDealerId() {
             const existingIds = new Set(approvedDealers.map(d => String(d.id)));
             let candidate;
@@ -1236,16 +1352,16 @@
                         startLiveAuctionFromPreBids(expiredAt);
                     } else if (auction.phase === 'LIVE') {
                         if (auction.liveStep < 6) {
-                            const prevInc = LIVE_STAGES[auction.liveStep].increment;
+                            const prevInc = getLiveStageConfig(auction.liveStep).increment;
                             auction.liveStep++;
-                            const newInc = LIVE_STAGES[auction.liveStep].increment;
-                            auction.phaseEndsAt = expiredAt + (LIVE_STAGES[auction.liveStep].duration * 1000);
+                            const nextCfg = getLiveStageConfig(auction.liveStep);
+                            auction.phaseEndsAt = expiredAt + (nextCfg.duration * 1000);
                             lastWholeSecondPlayed = -1;
 
                             if (getTrueServerNow() < auction.phaseEndsAt) {
-                                if (newInc < prevInc) {
+                                if (nextCfg.increment < prevInc) {
                                     playTone('drop');
-                                    triggerBigIncrementDropAlert(newInc);
+                                    triggerBigIncrementDropAlert(nextCfg.increment);
                                 } else {
                                     playTone('stage');
                                 }
@@ -1638,19 +1754,26 @@
                 }
                 if (data.auction) {
                     const prevStep = auction.liveStep;
+                    const prevLeader = auction.leaderId;
                     auction = {
                         ...auction,
                         ...data.auction,
+                        incrementTiers: data.auction.incrementTiers || DEFAULT_INCREMENT_TIERS,
+                        proxyBids: data.auction.proxyBids || {},
                         blindBids: data.auction.blindBids || [],
                         liveHistory: data.auction.liveHistory || [],
                         waterfallQueue: data.auction.waterfallQueue || []
                     };
                     if (auction.hasActiveAuction && auction.phase === 'LIVE' && prevStep !== auction.liveStep) {
-                        const prevInc = LIVE_STAGES[prevStep]?.increment || 2000;
-                        const newInc = LIVE_STAGES[auction.liveStep]?.increment || 2000;
+                        const prevInc = getLiveStageConfig(prevStep).increment;
+                        const newInc = getLiveStageConfig(auction.liveStep).increment;
                         if (newInc < prevInc) triggerBigIncrementDropAlert(newInc);
                     }
-                    document.getElementById('blind-bids-count').textContent = auction.blindBids.length;
+                    if (currentUser && auction.hasActiveAuction && auction.phase === 'LIVE') {
+                        if (prevLeader === currentUser.id && auction.leaderId !== currentUser.id) {
+                            playTone('outbid');
+                        }
+                    }
                     if (currentUser) {
                         const myBid = auction.blindBids.find(b => b.dealerId === currentUser.id);
                         document.getElementById('my-blind-bid-status').innerHTML = myBid
@@ -1961,9 +2084,9 @@
 
             const now = getTrueServerNow();
             if (auction.phase === 'PREBID') {
-                auction.phaseEndsAt = now + (600 * 1000);
+                auction.phaseEndsAt = now + ((auction.prebidDurationSec || 600) * 1000);
             } else if (auction.phase === 'LIVE') {
-                auction.phaseEndsAt = now + (LIVE_STAGES[auction.liveStep].duration * 1000);
+                auction.phaseEndsAt = now + (getLiveStageConfig(auction.liveStep).duration * 1000);
                 lastWholeSecondPlayed = -1;
             }
 
@@ -1982,15 +2105,9 @@
             const titleEl = document.getElementById('increment-drop-title');
             const subEl = document.getElementById('increment-drop-sub');
 
-            if (newIncrement === 1000) {
-                iconEl.textContent = '⚡';
-                titleEl.textContent = 'מדרגת הקפיצה ירדה ל-1,000 ₪!';
-                subEl.textContent = 'כל לחיצה מקפיצה כעת ב-1,000 ₪ בלבד';
-            } else if (newIncrement === 500) {
-                iconEl.textContent = '🔥';
-                titleEl.textContent = 'מדרגת הקפיצה ירדה ל-500 ₪!';
-                subEl.textContent = '20 שניות למדרגת 500 ₪ לפני 10 השניות האחרונות';
-            }
+            iconEl.textContent = newIncrement <= 500 ? '🔥' : '⚡';
+            titleEl.textContent = `מדרגת הקפיצה ירדה ל-${Number(newIncrement).toLocaleString()} ₪!`;
+            subEl.textContent = `כל לחיצה מקפיצה כעת ב-${Number(newIncrement).toLocaleString()} ₪ בלבד`;
 
             overlay.classList.remove('hidden');
             card.classList.remove('increment-pop-anim');
@@ -2014,6 +2131,10 @@
                 if (type === 'bid') synth.triggerAttackRelease('G5', '16n');
                 else if (type === 'tick') synth.triggerAttackRelease('C6', '32n');
                 else if (type === 'stage') synth.triggerAttackRelease('E5', '8n');
+                else if (type === 'outbid') {
+                    synth.triggerAttackRelease('E4', '16n');
+                    setTimeout(() => synth.triggerAttackRelease('C4', '8n'), 110);
+                }
                 else if (type === 'drop') {
                     synth.triggerAttackRelease('A5', '16n');
                     setTimeout(() => synth.triggerAttackRelease('E5', '8n'), 100);
@@ -2198,7 +2319,6 @@
 
             recordDealerBid(currentUser.id, vehicleData.lotId, vehicleData.title, val, 'הצעת פתיחה חסויה');
             document.getElementById('my-blind-bid-status').innerHTML = `הצעתך החסויה: <strong class="text-emerald-400">${formatILS(val)}</strong>`;
-            document.getElementById('blind-bids-count').textContent = auction.blindBids.length;
             playTone('bid');
             syncStateToCloud();
             showToast(`הצעת פתיחה חסויה על סך ${formatILS(val)} נקלטה בהצלחה!`, 'success');
@@ -2216,7 +2336,8 @@
             const startTime = baseTimestamp || getTrueServerNow();
             auction.phase = 'LIVE';
             auction.liveStep = 1;
-            auction.phaseEndsAt = startTime + (LIVE_STAGES[1].duration * 1000);
+            auction.stage6BidsCount = 0;
+            auction.phaseEndsAt = startTime + (getLiveStageConfig(1).duration * 1000);
             lastWholeSecondPlayed = -1;
 
             const sortedBlind = [...auction.blindBids].sort((a, b) => b.amount - a.amount);
@@ -2263,12 +2384,105 @@
         }
 
         function getCurrentIncrement() {
-            return LIVE_STAGES[auction.liveStep].increment;
+            return getLiveStageConfig(auction.liveStep).increment;
         }
 
         function getCurrentResetSeconds() {
-            return LIVE_STAGES[auction.liveStep].duration;
+            return getLiveStageConfig(auction.liveStep).duration;
         }
+
+        // מנוע הצעה מקסימלית אוטומטית (Proxy Auto-Bid)
+        function processProxyAutoBids() {
+            if (!auction.proxyBids || auction.phase !== 'LIVE') return;
+            const inc = getCurrentIncrement();
+            let guard = 0;
+
+            while (guard < 25) {
+                guard++;
+                const nextRequired = auction.currentPrice + inc;
+                const eligibleEntries = Object.entries(auction.proxyBids)
+                    .map(([dId, maxVal]) => ({ dealerId: dId, maxAmount: Number(maxVal) }))
+                    .filter(p => p.dealerId !== auction.leaderId && p.maxAmount >= nextRequired)
+                    .sort((a, b) => b.maxAmount - a.maxAmount);
+
+                if (eligibleEntries.length === 0) break;
+
+                const topProxy = eligibleEntries[0];
+                auction.currentPrice = nextRequired;
+                auction.leaderId = topProxy.dealerId;
+                auction.leaderLabel = `סוחר #${topProxy.dealerId}`;
+                auction.liveBidsCountAfterOpen++;
+                if (auction.liveStep === 6) {
+                    auction.stage6BidsCount = (auction.stage6BidsCount || 0) + 1;
+                }
+                auction.phaseEndsAt = getTrueServerNow() + (getCurrentResetSeconds() * 1000);
+
+                auction.liveHistory.unshift({
+                    dealerId: topProxy.dealerId,
+                    amount: auction.currentPrice,
+                    note: `+${formatILS(inc)} (אוטומטי)`,
+                    time: getNowTime()
+                });
+
+                recordDealerBid(topProxy.dealerId, vehicleData.lotId, vehicleData.title, auction.currentPrice, 'הצעה אוטומטית (Proxy)');
+            }
+        }
+
+        window.saveProxyMaxBid = () => {
+            if (!currentUser || !auction.hasActiveAuction || auction.phase !== 'LIVE') return;
+            if (currentUser.status === 'BANNED') {
+                showToast('חשבונך חסום לצמיתות עקב הפרת תקנון.', 'error');
+                return;
+            }
+            const input = document.getElementById('proxy-max-input');
+            const maxVal = Number(input.value);
+            const minRequired = auction.leaderId === currentUser.id
+                ? auction.currentPrice + getCurrentIncrement()
+                : auction.currentPrice + getCurrentIncrement();
+
+            if (!maxVal || maxVal < minRequired) {
+                showToast(`תקרת המקסימום חייבת להיות לפחות ${formatILS(minRequired)}`, 'warning');
+                return;
+            }
+
+            if (!auction.proxyBids) auction.proxyBids = {};
+            auction.proxyBids[currentUser.id] = maxVal;
+            input.value = '';
+
+            if (auction.leaderId !== currentUser.id) {
+                const inc = getCurrentIncrement();
+                auction.currentPrice += inc;
+                auction.leaderId = currentUser.id;
+                auction.leaderLabel = `סוחר #${currentUser.id}`;
+                auction.liveBidsCountAfterOpen++;
+                if (auction.liveStep === 6) {
+                    auction.stage6BidsCount = (auction.stage6BidsCount || 0) + 1;
+                }
+                auction.phaseEndsAt = getTrueServerNow() + (getCurrentResetSeconds() * 1000);
+                auction.liveHistory.unshift({
+                    dealerId: currentUser.id,
+                    amount: auction.currentPrice,
+                    note: `+${formatILS(inc)} (Proxy)`,
+                    time: getNowTime()
+                });
+                recordDealerBid(currentUser.id, vehicleData.lotId, vehicleData.title, auction.currentPrice, 'הצעה אוטומטית (Proxy)');
+            }
+
+            processProxyAutoBids();
+            playTone('bid');
+            syncStateToCloud();
+            renderAuctionPhaseUI();
+            renderLiveFeed();
+            showToast(`🤖 תקרת מקסימום סודית של ${formatILS(maxVal)} הופעלה בהצלחה!`, 'success');
+        };
+
+        window.cancelProxyMaxBid = () => {
+            if (!currentUser || !auction.proxyBids) return;
+            delete auction.proxyBids[currentUser.id];
+            syncStateToCloud();
+            renderAuctionPhaseUI();
+            showToast('תקרת ההצעה האוטומטית בוטלה.', 'info');
+        };
 
         window.placeLiveBid = () => {
             if (!currentUser || !auction.hasActiveAuction || auction.phase !== 'LIVE') return;
@@ -2284,9 +2498,12 @@
             const inc = getCurrentIncrement();
             auction.currentPrice += inc;
             auction.leaderId = currentUser.id;
-            auction.leaderLabel = `סוחר #${currentUser.id} (אתה)`;
-            auction.phaseEndsAt = getTrueServerNow() + (getCurrentResetSeconds() * 1000);
+            auction.leaderLabel = `סוחר #${currentUser.id}`;
             auction.liveBidsCountAfterOpen++;
+            if (auction.liveStep === 6) {
+                auction.stage6BidsCount = (auction.stage6BidsCount || 0) + 1;
+            }
+            auction.phaseEndsAt = getTrueServerNow() + (getCurrentResetSeconds() * 1000);
             lastWholeSecondPlayed = -1;
 
             auction.liveHistory.unshift({
@@ -2297,6 +2514,8 @@
             });
 
             recordDealerBid(currentUser.id, vehicleData.lotId, vehicleData.title, auction.currentPrice, 'הצעה חיה בזירה');
+
+            processProxyAutoBids();
 
             playTone('bid');
             syncStateToCloud();
@@ -2348,16 +2567,17 @@
                     isTransitioningStage = true;
                     try {
                         if (auction.liveStep < 6) {
-                            const prevInc = LIVE_STAGES[auction.liveStep].increment;
+                            const prevInc = getLiveStageConfig(auction.liveStep).increment;
                             const expiredAt = auction.phaseEndsAt;
                             auction.liveStep++;
-                            const newInc = LIVE_STAGES[auction.liveStep].increment;
-                            auction.phaseEndsAt = expiredAt + (getCurrentResetSeconds() * 1000);
+                            if (auction.liveStep === 6) auction.stage6BidsCount = 0;
+                            const nextCfg = getLiveStageConfig(auction.liveStep);
+                            auction.phaseEndsAt = expiredAt + (nextCfg.duration * 1000);
                             lastWholeSecondPlayed = -1;
 
-                            if (newInc < prevInc) {
+                            if (nextCfg.increment < prevInc) {
                                 playTone('drop');
-                                triggerBigIncrementDropAlert(newInc);
+                                triggerBigIncrementDropAlert(nextCfg.increment);
                             } else {
                                 playTone('stage');
                             }
@@ -2446,6 +2666,7 @@
             const emptyState = document.getElementById('empty-arena-state');
             const activeWrapper = document.getElementById('active-auction-wrapper');
             const standbyIdEl = document.getElementById('standby-dealer-id');
+            const commandBox = document.getElementById('auction-command-box');
 
             if (standbyIdEl && currentUser) {
                 standbyIdEl.textContent = `#${currentUser.id}`;
@@ -2454,6 +2675,7 @@
             if (!auction.hasActiveAuction || auction.phase === 'NONE') {
                 emptyState.classList.remove('hidden');
                 activeWrapper.classList.add('hidden');
+                if (commandBox) commandBox.classList.remove('command-box-leading', 'command-box-outbid');
                 updateAdminLiveFloorBar();
                 return;
             }
@@ -2471,8 +2693,10 @@
             endUi.classList.add('hidden');
 
             if (auction.phase === 'PREBID') {
+                if (commandBox) commandBox.classList.remove('command-box-leading', 'command-box-outbid');
                 preUi.classList.remove('hidden');
-                statusPill.textContent = '⏳ שלב הצעות פתיחה עיוורות (10 דק׳)';
+                const mins = Math.round((auction.prebidDurationSec || 600) / 60);
+                statusPill.textContent = `⏳ שלב עיון במסמכים והצעות עיוורות (${mins} דק׳)`;
                 statusPill.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-sky-500/20 text-sky-300 border border-sky-500/40';
             } else if (auction.phase === 'LIVE') {
                 liveUi.classList.remove('hidden');
@@ -2480,17 +2704,65 @@
                 statusPill.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 animate-pulse';
 
                 document.getElementById('live-current-price').textContent = formatILS(auction.currentPrice);
-                document.getElementById('live-leader-badge').textContent = auction.leaderLabel;
+
+                const isMeLeading = currentUser && auction.leaderId === currentUser.id;
+                const hasMeParticipated = currentUser && (
+                    auction.liveHistory.some(h => h.dealerId === currentUser.id) ||
+                    auction.blindBids.some(b => b.dealerId === currentUser.id) ||
+                    (auction.proxyBids && auction.proxyBids[currentUser.id])
+                );
+
+                const leaderBadge = document.getElementById('live-leader-badge');
+                const posBanner = document.getElementById('live-position-banner');
+
+                if (isMeLeading) {
+                    commandBox.classList.add('command-box-leading');
+                    commandBox.classList.remove('command-box-outbid');
+                    leaderBadge.textContent = `סוחר #${currentUser.id} (אתה מוביל!)`;
+                    leaderBadge.className = 'px-3 py-1 rounded-xl bg-emerald-500/25 border border-emerald-400 text-emerald-200 font-black text-xs sm:text-sm';
+                    posBanner.classList.remove('hidden');
+                    posBanner.className = 'rounded-2xl px-4 py-2 text-center font-black text-xs sm:text-sm bg-emerald-500/25 border border-emerald-400/70 text-emerald-200';
+                    posBanner.textContent = '✓ אתה המוביל כרגע במכרז! אם יגישו הצעה נגדית תקבל התראה מיידית.';
+                } else if (hasMeParticipated && auction.leaderId && auction.leaderId !== 'SYSTEM_RESERVE') {
+                    commandBox.classList.remove('command-box-leading');
+                    commandBox.classList.add('command-box-outbid');
+                    leaderBadge.textContent = auction.leaderLabel;
+                    leaderBadge.className = 'px-3 py-1 rounded-xl bg-red-500/25 border border-red-400 text-red-200 font-black text-xs sm:text-sm';
+                    posBanner.classList.remove('hidden');
+                    posBanner.className = 'rounded-2xl px-4 py-2 text-center font-black text-xs sm:text-sm bg-red-600/35 border border-red-400 text-red-100 animate-pulse';
+                    posBanner.textContent = '🚨 נעקפת! סוחר אחר מוביל כעת — לחץ להצעה נגדית מיידית';
+                } else {
+                    commandBox.classList.remove('command-box-leading', 'command-box-outbid');
+                    leaderBadge.textContent = auction.leaderLabel;
+                    leaderBadge.className = 'px-3 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-black text-xs sm:text-sm';
+                    posBanner.classList.add('hidden');
+                }
+
+                // עדכון מצב Proxy אישי
+                const myProxyMax = currentUser && auction.proxyBids ? Number(auction.proxyBids[currentUser.id] || 0) : 0;
+                const proxyPill = document.getElementById('my-proxy-active-pill');
+                const proxyText = document.getElementById('my-proxy-status-text');
+                const cancelProxyBtn = document.getElementById('cancel-proxy-btn');
+                if (myProxyMax > 0) {
+                    proxyPill.classList.remove('hidden');
+                    cancelProxyBtn.classList.remove('hidden');
+                    proxyText.innerHTML = `תקרת המקסימום הפעילה שלך: <strong class="text-emerald-400">${formatILS(myProxyMax)}</strong> (חסויה לחלוטין).`;
+                } else {
+                    proxyPill.classList.add('hidden');
+                    cancelProxyBtn.classList.add('hidden');
+                    proxyText.textContent = 'הגדר תקרת מקסימום סודית — המערכת תקפיץ עבורך אוטומטית מדרגה אחת מעל המתחרים עד לתקרה.';
+                }
 
                 const inc = getCurrentIncrement();
                 const nextBid = auction.currentPrice + inc;
                 document.getElementById('next-bid-btn-amount').textContent = `הצע ${formatILS(nextBid)} (+${inc.toLocaleString()})`;
 
-                const stageCfg = LIVE_STAGES[auction.liveStep];
+                const stageCfg = getLiveStageConfig(auction.liveStep);
                 const timerCard = document.getElementById('live-timer-card');
                 const timerLabel = document.getElementById('live-timer-label');
                 const timerEl = document.getElementById('live-timer');
                 const finalAlert = document.getElementById('final-10s-alert');
+                const fast7Badge = document.getElementById('fast-7s-badge');
 
                 timerLabel.textContent = stageCfg.label;
                 if (auction.liveStep === 6) {
@@ -2500,6 +2772,11 @@
                     timerEl.classList.remove('text-white');
                     timerEl.classList.add('text-red-400');
                     finalAlert.classList.remove('hidden');
+                    if ((auction.stage6BidsCount || 0) >= 3) {
+                        fast7Badge.classList.remove('hidden');
+                    } else {
+                        fast7Badge.classList.add('hidden');
+                    }
                 } else if (auction.liveStep === 5) {
                     timerCard.classList.remove('border-red-500', 'bg-red-950/45', 'urgent-pulse');
                     timerLabel.classList.remove('text-red-400');
@@ -2507,6 +2784,7 @@
                     timerEl.classList.remove('text-red-400');
                     timerEl.classList.add('text-gold-400');
                     finalAlert.classList.add('hidden');
+                    fast7Badge.classList.add('hidden');
                 } else {
                     timerCard.classList.remove('border-red-500', 'bg-red-950/45', 'urgent-pulse');
                     timerLabel.classList.remove('text-red-400');
@@ -2514,8 +2792,10 @@
                     timerEl.classList.remove('text-red-400', 'text-gold-400');
                     timerEl.classList.add('text-white');
                     finalAlert.classList.add('hidden');
+                    fast7Badge.classList.add('hidden');
                 }
             } else if (auction.phase === 'CANCELLED') {
+                if (commandBox) commandBox.classList.remove('command-box-leading', 'command-box-outbid');
                 endUi.classList.remove('hidden');
                 statusPill.textContent = '🛑 המכרז בוטל';
                 statusPill.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-red-500/20 text-red-300 border border-red-500/40';
@@ -2527,6 +2807,7 @@
                     </div>
                 `;
             } else if (auction.phase === 'WON') {
+                if (commandBox) commandBox.classList.remove('command-box-leading', 'command-box-outbid');
                 endUi.classList.remove('hidden');
                 statusPill.textContent = '🏆 המכרז נסגר בהצלחה';
                 statusPill.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-gold-400/20 text-gold-400 border border-gold-400/40';
@@ -2593,7 +2874,7 @@
                 document.getElementById('prebid-timer').textContent = `${m}:${s}`;
             } else if (auction.phase === 'LIVE') {
                 const timerEl = document.getElementById('live-timer');
-                const stageCfg = LIVE_STAGES[auction.liveStep];
+                const stageCfg = getLiveStageConfig(auction.liveStep);
                 if (stageCfg.centiseconds) {
                     const clamped = Math.max(0, remainingSec);
                     const secs = Math.floor(clamped);
@@ -2678,6 +2959,8 @@
             auction.phase = 'NONE';
             auction.phaseEndsAt = 0;
             auction.endedAt = 0;
+            auction.stage6BidsCount = 0;
+            auction.proxyBids = {};
             auction.blindBids = [];
             auction.liveHistory = [];
             auction.waterfallQueue = [];
@@ -3337,6 +3620,11 @@
             const formattedKm = formatMileage(document.getElementById('new-car-km').value);
             const formattedTest = formatTestExpiry(document.getElementById('new-car-test').value);
 
+            const prebidMinutes = Number(document.getElementById('new-prebid-minutes').value) || 10;
+            const step1Inc = Number(document.getElementById('new-inc-step1').value) || 2000;
+            const step2Inc = Number(document.getElementById('new-inc-step2').value) || 1000;
+            const step3Inc = Number(document.getElementById('new-inc-step3').value) || 500;
+
             const generalLocation = document.getElementById('new-general-loc').value.trim();
             const exactLocation = document.getElementById('new-exact-loc').value.trim();
             const notes = document.getElementById('new-car-notes').value.trim();
@@ -3375,10 +3663,15 @@
             };
 
             const now = getTrueServerNow();
+            const prebidDurationSec = prebidMinutes * 60;
             auction = {
                 hasActiveAuction: true,
                 phase: 'PREBID',
-                phaseEndsAt: now + (600 * 1000),
+                prebidDurationSec,
+                incrementTiers: { step1: step1Inc, step2: step2Inc, step3: step3Inc },
+                stage6BidsCount: 0,
+                proxyBids: {},
+                phaseEndsAt: now + (prebidDurationSec * 1000),
                 endedAt: 0,
                 hiddenReserveFloor: reservePrice,
                 blindBids: [],
@@ -3397,10 +3690,10 @@
             window.currentGalleryIndex = 0;
             lastWholeSecondPlayed = -1;
             document.getElementById('my-blind-bid-status').textContent = 'טרם הוגשה הצעה';
-            document.getElementById('blind-bids-count').textContent = '0';
             document.getElementById('blind-bid-input').value = '';
 
             e.target.reset();
+            applyIncrementProfilePreset('LUXURY');
             draftAuctionPhotos = [];
             draftAuctionDocs = [];
             renderDraftAuctionPhotosPreview();
@@ -3411,7 +3704,7 @@
             renderAuctionPhaseUI();
             renderLiveFeed();
             switchView('arena');
-            showToast('🚀 המכרז החדש עלה לאוויר! השעון מסונכרן בזמן אמת מול השרת.', 'success');
+            showToast(`🚀 המכרז עלה לאוויר (${prebidMinutes} דקות פתיחה ומדרגות ${step1Inc}/${step2Inc}/${step3Inc} ₪)!`, 'success');
         };
 
         window.openTermsModal = () => document.getElementById('terms-modal').classList.remove('hidden');
