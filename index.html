@@ -1148,7 +1148,7 @@
         };
 
         const OWNER_ADMIN_UID = "QHAYi4N1L7fNmYLUDJN0wCdxY9U2";
-        const GOOGLE_DRIVE_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyyKBG1q3UT4eDOtKtORek_tLtf40ZOctW-rf_Ph0yFOHfZFVeRJvrPcHX7AlCC9ubLEg/exec";
+        const GOOGLE_DRIVE_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxwBNwNBNe6OBlclLKBPD9_TD-3y94rZMnd0spGeeML26mBirVF0hbEBWYK64aTHfllyQ/exec";
 
         const fbApp = initializeApp(firebaseConfig);
         const fbDb = getDatabase(fbApp);
@@ -1218,7 +1218,6 @@
         let draftAuctionPhotos = [];
         let draftAuctionDocs = [];
         let currentView = 'guest';
-        let previousLeaderIdForAudio = null;
 
         window.currentGalleryIndex = 0;
         let lightboxZoomScale = 1;
@@ -2391,7 +2390,6 @@
             return getLiveStageConfig(auction.liveStep).duration;
         }
 
-        // מנוע הצעה מקסימלית אוטומטית (Proxy Auto-Bid)
         function processProxyAutoBids() {
             if (!auction.proxyBids || auction.phase !== 'LIVE') return;
             const inc = getCurrentIncrement();
@@ -2436,9 +2434,7 @@
             }
             const input = document.getElementById('proxy-max-input');
             const maxVal = Number(input.value);
-            const minRequired = auction.leaderId === currentUser.id
-                ? auction.currentPrice + getCurrentIncrement()
-                : auction.currentPrice + getCurrentIncrement();
+            const minRequired = auction.currentPrice + getCurrentIncrement();
 
             if (!maxVal || maxVal < minRequired) {
                 showToast(`תקרת המקסימום חייבת להיות לפחות ${formatILS(minRequired)}`, 'warning');
@@ -2738,7 +2734,6 @@
                     posBanner.classList.add('hidden');
                 }
 
-                // עדכון מצב Proxy אישי
                 const myProxyMax = currentUser && auction.proxyBids ? Number(auction.proxyBids[currentUser.id] || 0) : 0;
                 const proxyPill = document.getElementById('my-proxy-active-pill');
                 const proxyText = document.getElementById('my-proxy-status-text');
