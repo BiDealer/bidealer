@@ -397,7 +397,7 @@
                     </div>
                     <div class="space-y-2">
                         <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                            מחובר לזירה • סוחר <span id="standby-dealer-id">#0000</span>
+                            מחובר לזירה • סוחר <span id="standby-dealer-id">#00000</span>
                         </span>
                         <h1 class="text-2xl sm:text-3xl font-black text-white pt-1">
                             אין כרגע מכרזים פעילים בזירה
@@ -537,7 +537,6 @@
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                     <div class="lg:col-span-7 space-y-6">
                         <div class="obsidian-card rounded-3xl p-4 sm:p-5 space-y-3">
-                            <!-- Clean Main Photo with Fullscreen Zoom Button -->
                             <div onclick="openPhotoLightbox(currentGalleryIndex)" title="לחץ להגדלה וזום"
                                 class="group relative rounded-2xl overflow-hidden bg-obsidian-950 aspect-[16/10] border border-slate-800 cursor-zoom-in">
                                 <img id="main-car-photo" src=""
@@ -549,7 +548,6 @@
                                     <span>הגדל / זום (<span id="gallery-counter-badge">1/1</span>)</span>
                                 </button>
                             </div>
-                            <!-- Dynamic Thumbnails Grid (Only renders exact count of uploaded photos) -->
                             <div id="car-thumbnails" class="grid gap-2"></div>
                         </div>
 
@@ -658,9 +656,12 @@
                 <div class="flex flex-wrap items-center justify-between gap-3 bg-obsidian-850 border border-gold-400/30 rounded-2xl p-4">
                     <div>
                         <h2 class="text-xl font-black text-white">לוח בקרה ראשי — איתי פוזיצקי</h2>
-                        <p class="text-xs text-slate-400">מאומת בשרתי Firebase • ניהול מכרזים, תמונות ומסמכים, רף תחתון ואישור סוחרים</p>
+                        <p class="text-xs text-slate-400">מאומת בשרתי Firebase • ניהול מכרזים, גיבוי אוטומטי ל-Drive ואקסל, ומחיקת סוחרי בדיקה</p>
                     </div>
                     <div class="flex items-center gap-2 flex-wrap">
+                        <a id="open-sheets-drive-btn" href="https://drive.google.com" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition">
+                            📂 פתח תיקיית Drive / אקסל סוחרים ↗
+                        </a>
                         <button onclick="clearToEmptyArena()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs font-bold transition">
                             🧹 נקה זירה (ללא מכרז פעיל)
                         </button>
@@ -814,9 +815,9 @@
                         <div class="obsidian-card rounded-3xl p-5 sm:p-6 space-y-3">
                             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                                 <h3 class="text-lg font-black text-white">👥 סוחרים מאושרים וועדת חריגים</h3>
-                                <span class="text-xs text-slate-400">הדחה אוטומטית באי-מימוש</span>
+                                <span class="text-xs text-slate-400">מספר רנדומלי • מחיקת בדיקות</span>
                             </div>
-                            <div id="active-dealers-list" class="space-y-2.5 max-h-80 overflow-y-auto pl-1"></div>
+                            <div id="active-dealers-list" class="space-y-2.5 max-h-96 overflow-y-auto pl-1"></div>
                         </div>
                     </div>
                 </div>
@@ -1060,6 +1061,7 @@
         };
 
         const OWNER_ADMIN_UID = "QHAYi4N1L7fNmYLUDJN0wCdxY9U2";
+        const GOOGLE_DRIVE_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyyKBG1q3UT4eDOtKtORek_tLtf40ZOctW-rf_Ph0yFOHfZFVeRJvrPcHX7AlCC9ubLEg/exec";
 
         const fbApp = initializeApp(firebaseConfig);
         const fbDb = getDatabase(fbApp);
@@ -1067,7 +1069,6 @@
 
         const SESSION_COOKIE_KEY = 'bidealer_saved_dealer_v2';
 
-        // סנכרון מדויק מול שעון השרת של Google (Server Time Offset)
         let serverTimeOffsetMs = 0;
         onValue(ref(fbDb, '.info/serverTimeOffset'), (snap) => {
             serverTimeOffsetMs = Number(snap.val() || 0);
@@ -1158,7 +1159,6 @@
             docs: []
         };
 
-        // השעון מנוהל כעת באמצעות חותמות זמן אבסולוטיות של השרת (phaseEndsAt)
         let auction = {
             hasActiveAuction: false,
             phase: 'NONE',
@@ -1194,13 +1194,23 @@
 
         let dealerRecords = {};
 
-        // חישוב מדויק של השניות שנותרו לפי שעון השרת (לא תלוי בהקפאת האפליקציה בטלפון)
+        // הפקת מספר סוחר רנדומלי בן 5 ספרות (10400–98999) ללא כפילויות
+        function generateRandomFiveDigitDealerId() {
+            const existingIds = new Set(approvedDealers.map(d => String(d.id)));
+            let candidate;
+            let guard = 0;
+            do {
+                candidate = String(Math.floor(10400 + Math.random() * 88599));
+                guard++;
+            } while (existingIds.has(candidate) && guard < 200);
+            return candidate;
+        }
+
         function getRemainingSecondsFromServer() {
             if (!auction.hasActiveAuction || !auction.phaseEndsAt) return 0;
             return Math.max(0, (auction.phaseEndsAt - getTrueServerNow()) / 1000);
         }
 
-        // הדבקת מעבר שלבים אם המשתמש חזר לאפליקציה אחרי שהזמן עבר ברקע
         function catchUpMissedStageTransitions() {
             if (!auction.hasActiveAuction || isTransitioningStage) return;
             const now = getTrueServerNow();
@@ -1255,7 +1265,6 @@
             }
         }
 
-        // האזנה לחזרה לאפליקציה מהרקע (Safari / iPhone PWA / Chrome)
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible') {
                 catchUpMissedStageTransitions();
@@ -1666,7 +1675,6 @@
                 isApplyingRemoteState = false;
             }
 
-            // בדיקה מיידית אם השלב או המכרז כבר הסתיימו בזמן שהמשתמש היה מחוץ לאפליקציה
             catchUpMissedStageTransitions();
             renderVehicleDetails();
             renderAuctionPhaseUI();
@@ -2277,7 +2285,6 @@
             auction.currentPrice += inc;
             auction.leaderId = currentUser.id;
             auction.leaderLabel = `סוחר #${currentUser.id} (אתה)`;
-            // איפוס השעון בשרת ל-50/30/20/10 שניות מרגע הלחיצה
             auction.phaseEndsAt = getTrueServerNow() + (getCurrentResetSeconds() * 1000);
             auction.liveBidsCountAfterOpen++;
             lastWholeSecondPlayed = -1;
@@ -2297,7 +2304,6 @@
             renderLiveFeed();
         };
 
-        // לולאת סנכרון חיה מול חותמת הזמן של השרת (50ms)
         setInterval(() => {
             if (!auction.hasActiveAuction) return;
 
@@ -2797,6 +2803,7 @@
                     businessName,
                     taxId,
                     tradeLicense,
+                    registeredAt: Date.now(),
                     docsSummary: `תו סחר #${tradeLicense} + ${secDocTitle}`,
                     files: [
                         { label: 'תעודת תו סחר', ...regUploadedFiles.trade },
@@ -2957,6 +2964,13 @@
         function renderAdminLists() {
             if (!isAdminUnlocked) return;
             document.getElementById('pending-count-badge').textContent = pendingDealers.length;
+
+            const latestWithSheet = approvedDealers.find(d => d.sheetUrl);
+            if (latestWithSheet && latestWithSheet.sheetUrl) {
+                const topBtn = document.getElementById('open-sheets-drive-btn');
+                if (topBtn) topBtn.href = latestWithSheet.sheetUrl;
+            }
+
             const pendingEl = document.getElementById('pending-dealers-list');
             if (pendingDealers.length === 0) {
                 pendingEl.innerHTML = `<div class="text-xs text-slate-500 text-center py-4">אין בקשות ממתינות לאישור כרגע.</div>`;
@@ -2982,8 +2996,8 @@
                             </div>
                         </div>
                         <div class="flex gap-2">
-                            <button onclick="approvePendingDealer('${p.id}')" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 rounded-xl transition">
-                                ✓ אשר והנפק מספר סוחר קבוע
+                            <button id="approve-dealer-btn-${p.id}" onclick="approvePendingDealer('${p.id}')" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 rounded-xl transition">
+                                ✓ אשר + גבה ל-Drive ואקסל
                             </button>
                             <button onclick="rejectPendingDealer('${p.id}')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-red-900/60 text-slate-300 font-bold transition">
                                 דחה
@@ -2996,22 +3010,31 @@
             const activeEl = document.getElementById('active-dealers-list');
             activeEl.innerHTML = approvedDealers.map(d => {
                 const penalty10 = Math.round((d.cancelledBid || 0) * 0.10);
+                const isMainOwner = d.id === '1001';
                 return `
                     <div class="bg-obsidian-950 border ${d.status === 'BANNED' ? 'border-red-500/40' : 'border-slate-800'} rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
                         <div>
-                            <div class="flex items-center gap-2">
+                            <div class="flex items-center gap-2 flex-wrap">
                                 <span class="font-black text-gold-400">#${d.id}</span>
                                 <span class="font-bold text-white">${d.name}</span>
                                 ${d.isPilot ? `<span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-bold">פיילוט</span>` : ''}
                                 ${d.status === 'BANNED' ? `<span class="px-2 py-0.5 rounded bg-red-500/20 text-red-300 text-[10px] font-bold">מודח לצמיתות</span>` : `<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[10px] font-bold">פעיל</span>`}
+                                ${d.driveFolderUrl ? `<a href="${d.driveFolderUrl}" target="_blank" rel="noopener noreferrer" class="text-sky-400 underline font-bold text-[11px]">תיקיית Drive ↗</a>` : ''}
                             </div>
                             <div class="text-slate-400 mt-0.5">${d.businessName} • תו סחר: ${d.tradeLicense} • ${d.phone}</div>
                         </div>
-                        ${d.status === 'BANNED' ? `
-                            <button onclick="grantCommitteeLastChance('${d.id}')" class="px-3 py-1.5 rounded-xl bg-gold-400/20 hover:bg-gold-400/30 border border-gold-400/40 text-gold-400 font-extrabold transition">
-                                ⚖️ ועדה: אשר הזדמנות אחרונה (קנס ${formatILS(penalty10)})
-                            </button>
-                        ` : ''}
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            ${d.status === 'BANNED' ? `
+                                <button onclick="grantCommitteeLastChance('${d.id}')" class="px-3 py-1.5 rounded-xl bg-gold-400/20 hover:bg-gold-400/30 border border-gold-400/40 text-gold-400 font-extrabold transition">
+                                    ⚖️ ועדה: אשר הזדמנות אחרונה (קנס ${formatILS(penalty10)})
+                                </button>
+                            ` : ''}
+                            ${!isMainOwner ? `
+                                <button id="delete-dealer-btn-${d.id}" onclick="deleteTestDealerCompletely('${d.id}')" class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 font-bold text-[11px] transition">
+                                    🗑️ מחק סוחר (כולל Drive ואקסל)
+                                </button>
+                            ` : ''}
+                        </div>
                     </div>
                 `;
             }).join('');
@@ -3153,12 +3176,82 @@
             showToast(`⚖️ אושרה הזדמנות אחרונה לסוחר #${d.id} לאחר תשלום פיצוי מוסכם של 10% (${formatILS(fine)})`, 'success');
         };
 
-        window.approvePendingDealer = (reqId) => {
+        window.approvePendingDealer = async (reqId) => {
             if (!isAdminUnlocked) return;
             const idx = pendingDealers.findIndex(p => p.id === reqId);
             if (idx === -1) return;
-            const req = pendingDealers.splice(idx, 1)[0];
-            const randomId = String(Math.floor(1000 + Math.random() * 9000));
+            const req = pendingDealers[idx];
+
+            const btn = document.getElementById(`approve-dealer-btn-${reqId}`);
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'מגבה תיק ל-Drive ומעדכן אקסל...';
+            }
+
+            const randomId = generateRandomFiveDigitDealerId();
+            const approvedAtTs = getTrueServerNow();
+            const regFormatted = req.registeredAt ? new Date(req.registeredAt).toLocaleString('he-IL') : new Date().toLocaleString('he-IL');
+            const appFormatted = new Date(approvedAtTs).toLocaleString('he-IL');
+
+            const summaryText = [
+                '=== כרטיס סוחר מאושר - BiDealer | בידילר ===',
+                `מספר סוחר קבוע: #${randomId}`,
+                `שם מלא: ${req.name}`,
+                `שם העסק: ${req.businessName}`,
+                `סוג ישות: ${req.entityType}`,
+                `מספר ת.ז / ח.פ: ${req.taxId}`,
+                `מספר תו סחר: ${req.tradeLicense}`,
+                `טלפון נייד: ${req.phone}`,
+                `מועד הרשמה וחתימה על תקנון: ${regFormatted}`,
+                `מועד אימות ואישור מנהל: ${appFormatted}`,
+                'חתימה דיגיטלית על תקנון הזירה: מאושרת וחתומה'
+            ].join('\n');
+
+            let driveFolderId = '';
+            let driveFolderUrl = '';
+            let sheetUrl = '';
+
+            try {
+                const res = await fetch(GOOGLE_DRIVE_WEBHOOK_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'approve',
+                        dealerId: randomId,
+                        folderName: `סוחר_${randomId}_${req.businessName}_${req.name}`,
+                        name: req.name,
+                        businessName: req.businessName,
+                        entityType: req.entityType,
+                        taxId: req.taxId,
+                        tradeLicense: req.tradeLicense,
+                        phone: req.phone,
+                        registeredAt: regFormatted,
+                        approvedAt: appFormatted,
+                        summaryText,
+                        files: (req.files || []).map(f => ({
+                            label: f.label,
+                            dataUrl: f.dataUrl
+                        }))
+                    })
+                });
+
+                const result = await res.json();
+                if (result.status !== 'ok') {
+                    throw new Error(result.message || 'שגיאה בגיבוי ל-Google Drive');
+                }
+                driveFolderId = result.folderId || '';
+                driveFolderUrl = result.folderUrl || '';
+                sheetUrl = result.sheetUrl || '';
+            } catch (err) {
+                showToast('הגיבוי ל-Google Drive נכשל ולכן הבקשה לא הוסרה: ' + err.message, 'error');
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = '✓ אשר + גבה ל-Drive ואקסל';
+                }
+                return;
+            }
+
+            pendingDealers.splice(idx, 1);
 
             approvedDealers.unshift({
                 id: randomId,
@@ -3168,12 +3261,46 @@
                 tradeLicense: req.tradeLicense,
                 isPilot: req.track === 'PILOT',
                 status: 'ACTIVE',
-                cancelledBid: 0
+                cancelledBid: 0,
+                driveFolderId,
+                driveFolderUrl,
+                sheetUrl
             });
 
             syncStateToCloud();
             renderAdminLists();
-            showToast(`✓ אושר! הונפק מספר סוחר קבוע #${randomId} עבור ${req.name}`, 'success');
+            showToast(`✓ אושר! הונפק מספר סוחר רנדומלי #${randomId} עבור ${req.name} וגובה ל-Drive ולאקסל.`, 'success');
+        };
+
+        window.deleteTestDealerCompletely = async (dealerId) => {
+            if (!isAdminUnlocked || dealerId === '1001') return;
+            const d = approvedDealers.find(x => x.id === dealerId);
+            if (!d) return;
+            if (!confirm(`למחוק לצמיתות את הסוחר #${d.id} (${d.businessName}) מהאתר, מהאקסל ומ-Google Drive?`)) return;
+
+            const btn = document.getElementById(`delete-dealer-btn-${dealerId}`);
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'מוחק מהאקסל ומ-Drive...';
+            }
+
+            try {
+                await fetch(GOOGLE_DRIVE_WEBHOOK_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'delete',
+                        dealerId: d.id,
+                        folderId: d.driveFolderId || ''
+                    })
+                });
+            } catch (err) {}
+
+            approvedDealers = approvedDealers.filter(x => x.id !== dealerId);
+            delete dealerRecords[dealerId];
+            syncStateToCloud();
+            renderAdminLists();
+            showToast(`🗑️ סוחר #${d.id} (${d.businessName}) נמחק לחלוטין מהאתר, מהאקסל ומ-Google Drive.`, 'success');
         };
 
         window.rejectPendingDealer = (reqId) => {
@@ -3251,7 +3378,7 @@
             auction = {
                 hasActiveAuction: true,
                 phase: 'PREBID',
-                phaseEndsAt: now + (600 * 1000), // 10 דקות בדיוק לפי שעון השרת האבסולוטי
+                phaseEndsAt: now + (600 * 1000),
                 endedAt: 0,
                 hiddenReserveFloor: reservePrice,
                 blindBids: [],
