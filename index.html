@@ -1617,15 +1617,66 @@
 
         window.forfeitWinnerAndCascade = () => { if (!isAdminUnlocked || !auction.waterfallQueue?.length) return; auction.activeWinnerIndex++; syncStateToCloud(); renderAdminLists(); };
         window.approvePendingDealer = async (reqId) => {
-            if (!isAdminUnlocked) return;
-            const idx = pendingDealers.findIndex(p => p.id === reqId); if (idx === -1) return;
-            const req = pendingDealers[idx], randomId = generateRandomFiveDigitDealerId();
-            const res = await fetch(GOOGLE_DRIVE_WEBHOOK_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'approve', dealerId: randomId, folderName: `סוחר_${randomId}_${req.businessName}_${req.name}`, name: req.name, businessName: req.businessName, entityType: req.entityType, taxId: req.taxId, phone: req.phone, summaryText: `#${randomId} | ${req.name} | ${req.phone}`, files: (req.files||[]).map(f=>({label:f.label,dataUrl:f.dataUrl})) }) });
-            const out = await res.json();
-            pendingDealers.splice(idx, 1);
-            approvedDealers.unshift({ id: randomId, name: req.name, businessName: req.businessName, phone: req.phone, status: 'ACTIVE', driveFolderId: out.folderId||'', driveFolderUrl: out.folderUrl||'' });
-            syncStateToCloud(); renderAdminLists(); showToast(`✓ סוחר #${randomId} אושר!`, 'success');
-        };
+    if (!isAdminUnlocked || approvingRequestIds.has(reqId)) return;
+    const idx = pendingDealers.findIndex(p => p.id === reqId);
+    if (idx === -1) return;
+
+    const req = pendingDealers[idx];
+    const cleanPhone = normalizePhoneDigits(req.phone);
+    const existingApproved = approvedDealers.find(d => normalizePhoneDigits(d.phone) === cleanPhone);
+    if (existingApproved) {
+        pendingDealers.splice(idx, 1);
+        syncStateToCloud();
+        renderAdminLists();
+        showToast(`הסוחר כבר מאושר תחת #${existingApproved.id}.`, 'info');
+        return;
+    }
+
+    approvingRequestIds.add(reqId);
+    const btn = document.getElementById(`approve-dealer-btn-${reqId}`);
+    if (btn) { btn.disabled = true; btn.textContent = 'מאשר...'; }
+
+    try {
+        const randomId = generateRandomFiveDigitDealerId();
+        const res = await fetch(GOOGLE_DRIVE_WEBHOOK_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+                action: 'approve',
+                dealerId: randomId,
+                folderName: `סוחר_${randomId}_${req.businessName}_${req.name}`,
+                name: req.name,
+                businessName: req.businessName,
+                entityType: req.entityType,
+                taxId: req.taxId,
+                phone: req.phone,
+                summaryText: `#${randomId} | ${req.name} | ${req.phone}`,
+                files: (req.files || []).map(f => ({ label: f.label, dataUrl: f.dataUrl }))
+            })
+        });
+        const out = await res.json().catch(() => ({}));
+
+        pendingDealers = pendingDealers.filter(p => p.id !== reqId);
+        if (!approvedDealers.some(d => normalizePhoneDigits(d.phone) === cleanPhone)) {
+            approvedDealers.unshift({
+                id: randomId,
+                name: req.name,
+                businessName: req.businessName,
+                phone: req.phone,
+                status: 'ACTIVE',
+                driveFolderId: out.folderId || '',
+                driveFolderUrl: out.folderUrl || ''
+            });
+        }
+        syncStateToCloud();
+        renderAdminLists();
+        showToast(`✓ סוחר #${randomId} אושר!`, 'success');
+    } finally {
+        approvingRequestIds.delete(reqId);
+        const btnAfter = document.getElementById(`approve-dealer-btn-${reqId}`);
+        if (btnAfter) { btnAfter.disabled = false; btnAfter.textContent = '✓ אשר'; }
+    }
+};
         window.deleteTestDealerCompletely = (id) => { if (!isAdminUnlocked || String(id)==='1001') return; approvedDealers = approvedDealers.filter(d => String(d.id)!==String(id)); delete dealerRecords[String(id)]; syncStateToCloud(); renderAdminLists(); };
         window.rejectPendingDealer = (id) => { if (!isAdminUnlocked) return; pendingDealers = pendingDealers.filter(p => p.id !== id); syncStateToCloud(); renderAdminLists(); };
         window.deleteAllPilotUsers = () => { if (!isAdminUnlocked) return; approvedDealers = approvedDealers.filter(d => !d.isPilot); syncStateToCloud(); renderAdminLists(); };
