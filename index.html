@@ -2879,29 +2879,70 @@
             syncStateToCloud(); renderAdminLists(); renderAuctionPhaseUI();
         };
 
+        const approvingRequestIds = new Set();
+
         window.approvePendingDealer = async (reqId) => {
-            const idx = pendingDealers.findIndex(p => p.id === reqId); if (idx === -1) return;
+            const key = String(reqId);
+            if (approvingRequestIds.has(key)) return;
+            const idx = pendingDealers.findIndex(p => String(p.id) === key);
+            if (idx === -1) return;
+
+            approvingRequestIds.add(key);
+            const btn = document.getElementById(`approve-dealer-btn-${reqId}`);
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'מאשר ומגבה...';
+            }
+
             const req = pendingDealers[idx];
             const randomId = generateRandomFiveDigitDealerId();
-            const res = await fetch(GOOGLE_DRIVE_WEBHOOK_URL, {
-                method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({
-                    action: 'approve',
-                    dealerId: randomId,
-                    folderName: `סוחר_${randomId}_${req.businessName}_${req.name}`,
-                    name: req.name, businessName: req.businessName, entityType: req.entityType, taxId: req.taxId, phone: req.phone,
-                    registeredAt: new Date(req.registeredAt || Date.now()).toLocaleString('he-IL'),
-                    approvedAt: new Date().toLocaleString('he-IL'),
-                    summaryText: `BiDealer | #${randomId} | ${req.name} | ${req.businessName} | ${req.taxId} | ${req.phone}`,
-                    files: (req.files || []).map(f => ({ label: f.label, dataUrl: f.dataUrl }))
-                })
-            });
-            const result = await res.json();
-            pendingDealers.splice(idx, 1);
-            approvedDealers.unshift({ id: randomId, name: req.name, businessName: req.businessName, phone: req.phone, status: 'ACTIVE', driveFolderId: result.folderId || '', driveFolderUrl: result.folderUrl || '' });
-            syncStateToCloud(); renderAdminLists();
-            showToast(`✓ סוחר #${randomId} אושר וגובה ל-Drive כולל PDF תקנון חתום!`, 'success');
+
+            try {
+                const res = await fetch(GOOGLE_DRIVE_WEBHOOK_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'approve',
+                        dealerId: randomId,
+                        folderName: `סוחר_${randomId}_${req.businessName}_${req.name}`,
+                        name: req.name,
+                        businessName: req.businessName,
+                        entityType: req.entityType,
+                        taxId: req.taxId,
+                        phone: req.phone,
+                        registeredAt: new Date(req.registeredAt || Date.now()).toLocaleString('he-IL'),
+                        approvedAt: new Date().toLocaleString('he-IL'),
+                        summaryText: `BiDealer | #${randomId} | ${req.name} | ${req.businessName} | ${req.taxId} | ${req.phone}`,
+                        files: (req.files || []).map(f => ({ label: f.label, dataUrl: f.dataUrl }))
+                    })
+                });
+                const result = await res.json().catch(() => ({}));
+
+                pendingDealers.splice(idx, 1);
+                approvedDealers.unshift({
+                    id: randomId,
+                    name: req.name,
+                    businessName: req.businessName,
+                    phone: req.phone,
+                    status: 'ACTIVE',
+                    driveFolderId: result.folderId || '',
+                    driveFolderUrl: result.folderUrl || ''
+                });
+                syncStateToCloud();
+                renderAdminLists();
+                showToast(`✓ סוחר #${randomId} אושר וגובה ל-Drive כולל PDF תקנון חתום!`, 'success');
+            } catch (err) {
+                showToast('שגיאה באישור או בגיבוי ל-Drive — נסה שוב.', 'error');
+            } finally {
+                approvingRequestIds.delete(key);
+                const latestBtn = document.getElementById(`approve-dealer-btn-${reqId}`);
+                if (latestBtn) {
+                    latestBtn.disabled = false;
+                    latestBtn.textContent = '✓ אשר + גבה ל-Drive ואקסל';
+                }
+            }
         };
+
 
         window.rejectPendingDealer = (reqId) => { pendingDealers = pendingDealers.filter(p => p.id !== reqId); syncStateToCloud(); renderAdminLists(); };
         window.deleteTestDealerCompletely = async (id) => {
