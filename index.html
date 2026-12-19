@@ -2388,16 +2388,47 @@
         function updateTimersDisplay() {
             if (!auction.hasActiveAuction) return;
             const rem = getRemainingSecondsFromServer();
+            const isCritical = auction.phase === 'LIVE' && rem > 0 && rem <= 10;
+
             if (auction.phase === 'PREBID') {
                 const t = Math.ceil(rem);
-                document.getElementById('prebid-timer').textContent = `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+                const prebidEl = document.getElementById('prebid-timer');
+                if (prebidEl) {
+                    prebidEl.textContent = `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+                }
             } else if (auction.phase === 'LIVE') {
                 const el = document.getElementById('live-timer');
                 const cfg = getLiveStageConfig(auction.liveStep);
-                if (cfg.centiseconds) { const c = Math.max(0, rem); el.textContent = `${String(Math.floor(c)).padStart(2, '0')}.${String(Math.floor((c - Math.floor(c)) * 100)).padStart(2, '0')}`; }
-                else el.textContent = String(Math.ceil(rem)).padStart(2, '0');
+                if (el) {
+                    if (cfg.centiseconds) {
+                        const c = Math.max(0, rem);
+                        el.textContent = `${String(Math.floor(c)).padStart(2, '0')}:${String(Math.floor((c % 1) * 100)).padStart(2, '0')}`;
+                    } else {
+                        el.textContent = String(Math.ceil(rem)).padStart(2, '0');
+                    }
+                    el.classList.toggle('text-rose-400', isCritical);
+                    el.classList.toggle('animate-pulse', isCritical);
+                }
+            }
+
+            const arenaCard = document.getElementById('active-auction-wrapper');
+            const statusBanner = document.getElementById('auction-leader-status');
+            if (currentUser && auction.leaderId && auction.leaderId !== 'SYSTEM_RESERVE') {
+                const isLeader = String(auction.leaderId) === String(currentUser.id);
+                if (arenaCard) {
+                    arenaCard.classList.toggle('border-emerald-500/60', isLeader);
+                    arenaCard.classList.toggle('border-rose-500/70', !isLeader);
+                    arenaCard.classList.toggle('animate-pulse', !isLeader && isCritical);
+                }
+                if (statusBanner) {
+                    statusBanner.textContent = isLeader ? 'אתה המוביל בזירה' : 'נעקפת — הצע עכשיו';
+                    statusBanner.className = isLeader
+                        ? 'text-xs font-black text-emerald-300'
+                        : 'text-xs font-black text-rose-400 animate-pulse';
+                }
             }
         }
+
 
         function renderLiveFeed() {
             const feed = document.getElementById('live-bids-feed'); if (!feed) return;
