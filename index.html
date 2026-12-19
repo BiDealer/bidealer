@@ -2455,6 +2455,32 @@
                         : 'text-xs font-black text-rose-400 animate-pulse';
                 }
             }
+              if (isCritical) {
+    const secKey = Math.ceil(rem);
+    if (window._biDealerLastBeepSec !== secKey) {
+      window._biDealerLastBeepSec = secKey;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          window._biDealerAudioCtx = window._biDealerAudioCtx || new AudioCtx();
+          const ctx = window._biDealerAudioCtx;
+          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = secKey <= 3 ? 1040 : 780;
+          gain.gain.value = 0.08;
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.12);
+        }
+      } catch (_) {}
+    }
+  } else {
+    window._biDealerLastBeepSec = null;
+  }
+
         }
 
 
