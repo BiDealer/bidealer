@@ -2647,6 +2647,28 @@
         window.handleDealerSellSubmit = async (e) => {
             e.preventDefault();
             if (!currentUser) return;
+
+            const licenseFile = document.getElementById('sell-doc-license')?.files?.[0];
+            const inspectionFile = document.getElementById('sell-doc-inspection')?.files?.[0];
+            const clearanceFile = document.getElementById('sell-doc-clearance')?.files?.[0];
+            if (!licenseFile || !inspectionFile || !clearanceFile) {
+                showToast('יש לצרף רישיון רכב, היסטוריית טיפולים/בדיקה ואישור סליקה.', 'warning');
+                return;
+            }
+
+            const readFileAsDataUrl = (file) => new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve({ name: file.name, type: file.type, dataUrl: reader.result });
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+
+            const docs = {
+                license: await readFileAsDataUrl(licenseFile),
+                inspection: await readFileAsDataUrl(inspectionFile),
+                clearance: await readFileAsDataUrl(clearanceFile)
+            };
+
             const sub = {
                 id: 'sub-' + Date.now(),
                 dealerId: String(currentUser.id),
@@ -2664,14 +2686,17 @@
                 faults: document.getElementById('sell-car-faults').value.trim(),
                 signature: document.getElementById('sell-signature').value.trim(),
                 photos: [...sellDraftPhotos],
+                docs,
                 submittedAt: new Date().toLocaleString('he-IL')
             };
+
             carSubmissions.unshift(sub);
             syncStateToCloud();
             e.target.reset(); sellDraftPhotos = [];
             closeDealerSellModal();
-            showToast('✅ הבקשה להכנסת הרכב נשלחה לאישור המנהל (איתי פוזיצקי)!', 'success');
+            showToast('✓ הבקשה להכנסת הרכב נשלחה לאישור המנהל (איתי פוזיצקי) כולל מסמכים!', 'success');
         };
+
 
         window.approveCarSubmissionToAuction = (subId) => {
             if (!isAdminUnlocked) return;
