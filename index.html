@@ -2491,6 +2491,10 @@ if (auction.phaseEndsAt && now < auction.phaseEndsAt + 1200) return;
   }
 
         }
+document.addEventListener('pointerdown', () => {
+  const ctx = window._biDealerAudioCtx;
+  if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+}, { once: true });
 
 
         function renderLiveFeed() {
