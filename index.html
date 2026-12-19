@@ -1574,6 +1574,7 @@
         function catchUpMissedStageTransitions() {
             if (!auction.hasActiveAuction || isTransitioningStage) return;
             const now = getTrueServerNow();
+if (auction.phaseEndsAt && now < auction.phaseEndsAt + 1200) return;
 
             if ((auction.phase === 'WON' || auction.phase === 'CANCELLED') && auction.endedAt && (now - auction.endedAt >= 12000)) {
                 auction.hasActiveAuction = false;
