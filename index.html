@@ -2604,12 +2604,10 @@
                 });
             } catch (err) {}
 
-            syncStateToCloud();
+             syncStateToCloud();
             renderProfileView();
-            const waMsg = encodeURIComponent(`✅ הסכם המכירה ב-BiDealer נחתם בהצלחה!\nרכב: ${winObj ? winObj.carTitle : vehicleData.title}\nסכום: ${formatILS(winObj ? winObj.amount : auction.currentPrice)}\nמקדמה מיידית (10%): ${formatILS(winObj ? winObj.deposit10 : 0)}\nחתימה: ${sig}`);
-            window.open(`https://wa.me/${toIntlWhatsApp(currentUser.phone)}?text=${waMsg}`, '_blank');
             closeSaleAgreementModal();
-            showToast('✅ ההסכם נחתם, נשמר ל-Drive ונפתח לוואטסאפ של הקונה!', 'success');
+            showToast('✓ ההסכם נחתם ונשמר ל-Drive!', 'success');
         };
 
         // ==================== DEALER CAR SUBMISSION REQUEST ====================
