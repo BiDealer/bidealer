@@ -2442,19 +2442,27 @@ if (auction.phaseEndsAt && now < auction.phaseEndsAt + 1200) return;
 
             const arenaCard = document.getElementById('active-auction-wrapper');
             const statusBanner = document.getElementById('auction-leader-status');
-            if (currentUser && auction.leaderId && auction.leaderId !== 'SYSTEM_RESERVE') {
-                const isLeader = String(auction.leaderId) === String(currentUser.id);
-                if (arenaCard) {
-                    arenaCard.classList.toggle('border-emerald-500/60', isLeader);
-                    arenaCard.classList.toggle('border-rose-500/70', !isLeader);
-                    arenaCard.classList.toggle('animate-pulse', !isLeader && isCritical);
-                }
-                if (statusBanner) {
-                    statusBanner.textContent = isLeader ? 'אתה המוביל בזירה' : 'נעקפת — הצע עכשיו';
-                    statusBanner.className = isLeader
-                        ? 'text-xs font-black text-emerald-300'
-                        : 'text-xs font-black text-rose-400 animate-pulse';
-                }
+ if (currentUser && auction.leaderId && auction.leaderId !== 'SYSTEM_RESERVE') {
+  const isLeader = String(auction.leaderId) === String(currentUser.id);
+  const isFinalWindow = auction.phase === 'LIVE' && rem > 0 && rem <= 10;
+  if (arenaCard) {
+    arenaCard.classList.remove('border-emerald-500/60', 'bg-emerald-950/30', 'border-rose-500/70', 'bg-rose-950/30', 'animate-pulse');
+    arenaCard.classList.add(...(isLeader ? ['border-emerald-500/60', 'bg-emerald-950/30'] : ['border-rose-500/70', 'bg-rose-950/30']));
+  }
+  const timerBox = document.getElementById('live-timer')?.parentElement;
+  if (timerBox) {
+    timerBox.classList.toggle('bg-rose-950/70', isFinalWindow);
+    timerBox.classList.toggle('border-rose-500', isFinalWindow);
+    timerBox.classList.toggle('animate-pulse', isFinalWindow);
+  }
+  if (statusBanner) {
+    statusBanner.textContent = isLeader ? 'אתה המוביל / הזוכה כרגע' : 'עקפו אותך - הצע עכשיו';
+    statusBanner.className = isLeader
+      ? 'text-xs font-black text-emerald-300 bg-emerald-950/70 px-2 py-1 rounded'
+      : 'text-xs font-black text-rose-300 bg-rose-950/70 px-2 py-1 rounded animate-pulse';
+  }
+}
+
             }
               if (isCritical) {
     const secKey = Math.ceil(rem);
