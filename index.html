@@ -2195,15 +2195,34 @@
 
         window.saveProxyMaxBid = () => {
             if (!currentUser || !auction.hasActiveAuction || auction.phase !== 'LIVE') return;
-            if (isCurrentUserCarOwner()) { showToast('הגשת הצעות חסומה עבור בעל הרכב במכרז זה.', 'error'); return; }
+            if (isCurrentUserCarOwner()) {
+                showToast('הגשת הצעות חסומה עבור בעל הרכב במכרז זה.', 'error');
+                return;
+            }
             const maxVal = Number(document.getElementById('proxy-max-input').value);
-            if (!maxVal || maxVal < auction.currentPrice + getCurrentIncrement()) { showToast('תקרת המקסימום נמוכה מדי.', 'warning'); return; }
+            const inc = getCurrentIncrement();
+            if (!maxVal || maxVal < auction.currentPrice + inc) {
+                showToast('תקרת המקסימום נמוכה מדי.', 'warning');
+                return;
+            }
             if (!auction.proxyBids) auction.proxyBids = {};
             auction.proxyBids[String(currentUser.id)] = maxVal;
             document.getElementById('proxy-max-input').value = '';
-            processProxyAutoBids(); playTone('bid'); syncStateToCloud(); renderAuctionPhaseUI(); renderLiveFeed();
+
+            if (String(auction.leaderId) !== String(currentUser.id)) {
+                placeLiveBid();
+                showToast(`🤖 תקרת מקסימום של ${formatILS(maxVal)} הופעלה והצעתך קודמה!`, 'success');
+                return;
+            }
+
+            processProxyAutoBids();
+            playTone('bid');
+            syncStateToCloud();
+            renderAuctionPhaseUI();
+            renderLiveFeed();
             showToast(`🤖 תקרת מקסימום סודית של ${formatILS(maxVal)} הופעלה!`, 'success');
         };
+
 
         window.cancelProxyMaxBid = () => {
             if (!currentUser || !auction.proxyBids) return;
